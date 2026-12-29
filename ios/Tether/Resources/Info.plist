@@ -10,18 +10,6 @@
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>app.tether.dial</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>tether</string>
-				<string>azadilink</string>
-			</array>
-		</dict>
-	</array>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
@@ -36,31 +24,49 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.tether.dial</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tether</string>
+				<string>azadilink</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>TetherCommunicationNotifications</key>
-	<string>$(TETHER_COMM_NOTIFICATIONS)</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>AzadiLink connects to your Android phone over Bluetooth to bring its calls and messages to this iPhone.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>Contacts you choose on this iPhone are copied to your Android phone, and, if you turn on "Copy contacts to this iPhone", the Android phone's contacts are copied into an AzadiLink group here.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>The camera scans the code shown on another person's device or on your Android phone.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Your voice is sent to the other person's device, or to your Android phone, during calls. When you dictate a message, it is turned into text on this device.</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Nearby finds the devices of people you added and connects to them directly, without internet.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_azadilink._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans the code shown on another person's device or on your Android phone.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Contacts you choose on this iPhone are copied to your Android phone, and, if you turn on "Copy contacts to this iPhone", the Android phone's contacts are copied into an AzadiLink group here.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Nearby finds the devices of people you added and connects to them directly, without internet.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Your voice is sent to the other person's device, or to your Android phone, during calls. When you dictate a message, it is turned into text on this device.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>INSendMessageIntent</string>
 		<string>INStartCallIntent</string>
 		<string>INStartAudioCallIntent</string>
+	</array>
+	<key>TetherCommunicationNotifications</key>
+	<string>$(TETHER_COMM_NOTIFICATIONS)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>GrandHotel-Regular.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
@@ -72,10 +78,6 @@
 		<string>bluetooth-central</string>
 		<string>audio</string>
 		<string>voip</string>
-	</array>
-	<key>UIAppFonts</key>
-	<array>
-		<string>GrandHotel-Regular.ttf</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

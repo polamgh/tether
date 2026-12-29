@@ -21,6 +21,7 @@ env:
 jobs:
   # The Markdown site (GitHub's Jekyll action runs in a container, so on Linux) and the Kotlin reference.
   site:
+    if: github.repository == 'amirwmr/tether'   # forks have no Pages site; Tether publishes these docs
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -56,6 +57,7 @@ jobs:
 
   # The Swift reference needs DocC from Xcode's toolchain, so macOS.
   swift-reference:
+    if: github.repository == 'amirwmr/tether'   # forks have no Pages site; Tether publishes these docs
     runs-on: macos-15
     timeout-minutes: 40
     steps:

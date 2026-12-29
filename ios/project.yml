@@ -11,7 +11,7 @@ settings:
     SWIFT_VERSION: "5.0"
     # AzadiLink's own App Store version, apart from Tether's VERSION. Raise CURRENT_PROJECT_VERSION for every upload.
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     # Team, bundle id and display name come from Config/Tether.xcconfig + Config/Local.xcconfig (docs/BUILD.md).
     CODE_SIGN_STYLE: Automatic
 packages:

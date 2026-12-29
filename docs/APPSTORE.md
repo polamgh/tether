@@ -13,9 +13,8 @@ What to enter in App Store Connect and what to check before sending the app. Aza
 
 ## State
 
-29 December 2026: the app record AzadiLink exists (Debugsy Inc.) and 1.0.0 (1) was uploaded for **internal** TestFlight
-testing only. Such a build can't go to outside testers or to App Review: raise `CURRENT_PROJECT_VERSION`, publish the source
-(next section) and upload again without *Internal Only* for that.
+29 December 2026: the app record AzadiLink exists (Debugsy Inc.). 1.0.0 (1) was uploaded for internal testing only; 1.0.0 (2)
+is the first build for outside testers and App Review. Its source is the tag `azadilink-1.0.0-2`.
 
 ## Before anyone else gets the app: publish its source
 
@@ -32,7 +31,7 @@ in TestFlight or the App Store, needs its complete source in public: commit and 
 | Subtitle | Talk nearby without internet | گفت‌وگوی نزدیک، بدون اینترنت |
 | Category | Social Networking (second: Utilities) | |
 | Keywords | offline,chat,call,local,wifi,private,encrypted,travel,camping,messenger,persian,dictation | آفلاین,نزدیک,پیام,تماس,بدون اینترنت,رمزنگاری,سفر,کوه |
-| Privacy policy | <https://github.com/polamgh/tether/blob/main/PRIVACY.md> (once this branch is merged) | |
+| Privacy policy | <https://github.com/polamgh/tether/blob/main/PRIVACY.md> | |
 | Support | <https://github.com/polamgh/tether/issues> | |
 
 **Description (English)**
@@ -93,9 +92,9 @@ Android pairing screens.
 ## Privacy and encryption answers
 
 - **App privacy:** *Data Not Collected*. Nothing reaches the developer. `PrivacyInfo.xcprivacy` says the same.
-- **Export compliance:** the app uses encryption (P-256, HKDF, AES-GCM through CryptoKit). Whether it is exempt is a
-  declaration only you can make; read Apple's questions in App Store Connect and answer them yourself. The key
-  `ITSAppUsesNonExemptEncryption` is left out on purpose, so Apple asks at each upload.
+- **Export compliance:** the app's only encryption is P-256, HKDF and AES-GCM from Apple's CryptoKit. The owner declared this
+  as needing no documents; `ITSAppUsesNonExemptEncryption` = NO in `Info.plist` tells Apple so at each upload. If the app ever
+  gets encryption from elsewhere, answer again.
 - **Age rating:** answer that people can message each other. Only people added by scanning a code can do so.
 
 ## What may still be refused
