@@ -35,8 +35,8 @@ final class RichTextCache {
             if s.style.contains(.mono) { intent.insert(.code) }
             a[r].inlinePresentationIntent = intent
         }
-        // Links read on both bubbles: white on the green (sent) one, the accent teal on the grey one.
-        let linkColor: Color = mine ? .white : Color("AccentColor")
+        // Links read on both bubbles: the bubble's own text colour on the sent one, the accent on the grey one.
+        let linkColor: Color = mine ? Color("OnSent") : Color("AccentColor")
         for e in p.entities {
             guard let r = Range(e.range, in: a) else { continue }
             switch e.kind {
@@ -52,9 +52,9 @@ final class RichTextCache {
             case .code(let code):
                 a[r].link = URL(string: "\(codeScheme):\(code)")
                 a[r].inlinePresentationIntent = (a[r].inlinePresentationIntent ?? []).union(.stronglyEmphasized)
-                a[r].backgroundColor = mine ? Color.black.opacity(0.22) : Color("AccentColor").opacity(0.28)
+                a[r].backgroundColor = mine ? Color("OnSent").opacity(0.16) : Color("AccentColor").opacity(0.28)
                 a[r].kern = 1.2
-                a[r].foregroundColor = mine ? .white : .primary
+                a[r].foregroundColor = mine ? Color("OnSent") : .primary
                 continue
             }
             a[r].foregroundColor = linkColor

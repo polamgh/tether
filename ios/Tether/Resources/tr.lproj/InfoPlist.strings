@@ -1,5 +1,6 @@
 /* Turkish permission texts. The app's display name stays as it is (not translated). */
-"NSBluetoothAlwaysUsageDescription" = "Tether, bu iPhone'a aramalarını ve mesajlarını getirmek için Android telefonunuza Bluetooth üzerinden bağlanır.";
-"NSCameraUsageDescription" = "Kamera, Android telefonda gösterilen eşleştirme kodunu tarar.";
-"NSMicrophoneUsageDescription" = "Sesiniz arama sırasında Android telefona gönderilir.";
-"NSContactsUsageDescription" = "Bu iPhone'da seçtiğiniz kişiler Android telefonunuza kopyalanır; \"Kişileri bu iPhone'a kopyala\" açıksa Android telefonun kişileri burada Tether grubuna kopyalanır.";
+"NSBluetoothAlwaysUsageDescription" = "AzadiLink, bu iPhone'a aramalarını ve mesajlarını getirmek için Android telefonunuza Bluetooth üzerinden bağlanır.";
+"NSCameraUsageDescription" = "Kamera, başka bir kişinin cihazında veya Android telefonunuzda gösterilen kodu tarar.";
+"NSMicrophoneUsageDescription" = "Sesiniz arama sırasında karşı tarafın cihazına veya Android telefonunuza gönderilir. Bir mesajı dikte ettiğinizde ses bu cihazda metne çevrilir.";
+"NSContactsUsageDescription" = "Bu iPhone'da seçtiğiniz kişiler Android telefonunuza kopyalanır; \"Kişileri bu iPhone'a kopyala\" açıksa Android telefonun kişileri burada AzadiLink grubuna kopyalanır.";
+"NSLocalNetworkUsageDescription" = "Yakında özelliği, eklediğiniz kişilerin cihazlarını bulur ve internet olmadan doğrudan bağlanır.";

@@ -42,7 +42,7 @@ patterns = [
     ("iPhone UDID", re.compile(r"\b0000[0-9]{4}-[0-9A-F]{16}\b")),
     ("Bluetooth address", re.compile(r"\b(?!00:11:22|AA:BB:CC|11:22:33|XX:)([0-9A-F]{2}:){5}[0-9A-F]{2}\b")),
     # Not Kotlin labels (this@Outer) or image scales (icon@3x.png).
-    ("e-mail address", re.compile(r"\b(?!this@|super@)[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)(?!example\.(com|org))(?![0-9]x\.)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(?!png\b|jpe?g\b|pdf\b|gif\b|svg\b|webp\b)[a-z]{2,6}\b(?!\()")),
+    ("e-mail address", re.compile(r"\b(?!this@|super@|astigma@astigmatic\.com|alighanavati@debugsy\.com)[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)(?!example\.(com|org))(?![0-9]x\.)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(?!png\b|jpe?g\b|pdf\b|gif\b|svg\b|webp\b)[a-z]{2,6}\b(?!\()")),
     ("assistant or model name", re.compile(r"\b(claude|anthropic|chatgpt|openai|copilot|gemini)\b", re.I)),
 ]
 skip_dirs = ("ios/TetherCore/Sources/COpus/",)

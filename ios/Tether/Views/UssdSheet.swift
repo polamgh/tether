@@ -35,15 +35,15 @@ struct UssdSheet: View {
                         ForEach(model.ussdLines) { line in
                             HStack {
                                 if line.fromMe { Spacer(minLength: 60) }
-                                // As the text bubbles: green with white text for what this iPhone sent, grey for the carrier;
+                                // As the text bubbles: the sent colour with black text for what this iPhone sent, grey for the carrier;
                                 // a Persian menu lays out right to left.
                                 Text(line.text)
                                     .font(line.fromMe ? .body.monospaced() : .body)
-                                    .foregroundStyle(line.failed ? Color.red : line.fromMe ? Color.white : Color.primary)
+                                    .foregroundStyle(line.failed ? Color.red : line.fromMe ? Color("OnSent") : Color.primary)
                                     .multilineTextAlignment(.leading)
                                     .textSelection(.enabled)
                                     .padding(.horizontal, 13).padding(.vertical, 8)
-                                    .background(line.fromMe ? Color.green : Color(.systemGray5),
+                                    .background(line.fromMe ? Color("SentBubble") : Color("Bubble"),
                                                 in: RoundedRectangle(cornerRadius: 17, style: .continuous))
                                     .environment(\.layoutDirection, line.rightToLeft ? .rightToLeft : .leftToRight)
                                     .accessibilityIdentifier(line.fromMe ? "ussd.sent" : "ussd.answer")
@@ -74,7 +74,7 @@ struct UssdSheet: View {
                             .font(.body.monospaced())
                             .focused($focused)
                             .padding(.horizontal, 12).padding(.vertical, 9)
-                            .background(Color(.secondarySystemBackground), in: Capsule())
+                            .background(Color("Bubble"), in: Capsule())
                             .environment(\.layoutDirection, .leftToRight)
                             .accessibilityIdentifier("ussd.reply")
                         Button {

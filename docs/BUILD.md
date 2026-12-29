@@ -8,6 +8,7 @@ Both apps are built from source on a Mac. Nothing here needs a paid developer ac
 | --- | --- | --- |
 | Xcode | 16 or later (tested with 27) | Mac App Store, then open it once to install the iOS platform |
 | XcodeGen | 2.40 or later | `brew install xcodegen` |
+| Rust | stable, with rustup | <https://rustup.rs>, then `tools/get-tinyasr.sh` once: dictation in the iPhone app |
 | JDK | 17 | `brew install openjdk@17`, or Android Studio's bundled JDK |
 | Android SDK | platform 36, build tools | Android Studio, or the command-line tools (`sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`) |
 | adb | any recent | part of the SDK's platform-tools |

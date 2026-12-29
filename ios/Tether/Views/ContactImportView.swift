@@ -76,6 +76,7 @@ struct ContactImportView: View {
 
     private var list: some View {
         List {
+            Group {
             if limited {
                 Section {
                     Button("Choose More Contacts…") { pickingMore = true }
@@ -100,7 +101,10 @@ struct ContactImportView: View {
                     if duplicates > 0 { Text("Duplicates skipped: \(duplicates)") }
                 }
             }
+            }
+            .listRowBackground(Color("Card"))
         }
+        .onSurface()
     }
 
     private func row(_ c: ImportContact) -> some View {

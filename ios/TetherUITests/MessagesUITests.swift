@@ -79,11 +79,12 @@ final class MessagesUITests: TetherUITestCase {
         tap(conversation(3))
         let count = wait(element("messages.selectedCount"))
         XCTAssertEqual(count.label, "2 Selected")
-        XCTAssertTrue(waitHittable(element("messages.read")).isEnabled, "Read is off for two unread conversations")
+        // iOS 27 calls the bottom bar's buttons not hittable although a finger on them works, so tap the spot itself.
+        XCTAssertTrue(wait(element("messages.read")).isEnabled, "Read is off for two unread conversations")
         XCTAssertTrue(element("messages.delete").isEnabled, "Delete is off with two selected")
         XCTAssertTrue(element("messages.selectAll").exists)
         // Delete asks first (and the question can be cancelled without deleting).
-        tap(element("messages.delete"))
+        element("messages.delete").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         dismissDialog(button("Delete 2 Conversations"))
         tap(element("messages.done"))
         waitGone(element("messages.selectedCount"), "Done did not leave selection mode")

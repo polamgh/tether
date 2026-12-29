@@ -31,4 +31,7 @@ ios/.idea/
 ios/Config/Local.xcconfig
 tools/local.env
 
+# Built and unpacked by tools/get-tinyasr.sh
+ios/Vendor/
+
 tools/private-patterns.txt

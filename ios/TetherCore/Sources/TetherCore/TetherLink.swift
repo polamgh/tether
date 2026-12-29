@@ -90,10 +90,20 @@ public final class TetherLink: NSObject {
     ///   - store: Where the link keeps its identity and the paired phone.
     ///   - restoreID: CoreBluetooth state-restoration identifier (iOS background relaunch).
     ///   - queue: The queue all link work and every delegate call runs on.
-    public init(store: IdentityStore, restoreID: String? = nil, queue: DispatchQueue = DispatchQueue(label: "tether.link")) {
+    ///   - onlyWhenPaired: Bluetooth (and with it iOS's permission question) starts with the first pairing instead of
+    ///     now, so an app that is also useful without an Android phone does not ask for nothing.
+    public init(store: IdentityStore, restoreID: String? = nil, queue: DispatchQueue = DispatchQueue(label: "tether.link"),
+                onlyWhenPaired: Bool = false) {
         self.store = store
         self.queue = queue
+        self.restoreID = restoreID
         super.init()
+        if !onlyWhenPaired || store.peerKey != nil { startBluetooth() }
+    }
+
+    private let restoreID: String?
+
+    private func startBluetooth() {
         var opts: [String: Any] = [CBCentralManagerOptionShowPowerAlertKey: true]
         #if os(iOS)
         if let restoreID { opts[CBCentralManagerOptionRestoreIdentifierKey] = restoreID }
@@ -129,7 +139,7 @@ public final class TetherLink: NSObject {
                 self.store.peripheralID = nil
                 self.pairing = nil
                 self.disconnect(reason: "unpaired")
-                self.central.stopScan()
+                self.central?.stopScan()
                 self.state = .unpaired
             }
         }
@@ -179,6 +189,8 @@ public final class TetherLink: NSObject {
     }
 
     private func startIfReady() {
+        // Not started yet (onlyWhenPaired): its first state update comes back here.
+        guard central != nil else { if isPaired { startBluetooth() }; return }
         let busy = settingUp || session != nil || handshake != nil || channel != nil || transport != "none"
         switch LinkStart.step(poweredOn: central.state == .poweredOn, paired: isPaired, held: Self.phase(peripheral), sessionOrSetup: busy) {
         case .notReady, .waitForConnect, .keep: return

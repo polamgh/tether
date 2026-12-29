@@ -107,13 +107,26 @@ enum Microphone {
         AppModel.shared.micWarning = MicPolicy.warning(access: a, captureSilent: false)
     }
 
-    private static func request(_ why: String) {
+    /// Dictation needs the microphone: asks if it never did, then tells whether it may be used (on the main thread).
+    static func allow(_ then: @escaping @MainActor (Bool) -> Void) {
+        #if DEBUG
+        if DictationMic.testFile != nil { then(true); return }
+        #endif
+        switch access {
+        case .granted: then(true)
+        case .denied: then(false)
+        case .undetermined: request("dictation", then: then)
+        }
+    }
+
+    private static func request(_ why: String, then: (@MainActor (Bool) -> Void)? = nil) {
         let done: @Sendable (Bool) -> Void = { ok in
             DispatchQueue.main.async {
                 MainActor.assumeIsolatedCompat {
                     LinkJournal.shared.add("microphone: \(ok ? "allowed" : "refused") (asked: \(why))")
                     if !ok { AppModel.shared.micWarning = .denied }
                     else if AppModel.shared.micWarning == .denied { AppModel.shared.micWarning = nil }
+                    then?(ok)
                 }
             }
         }
@@ -125,7 +138,7 @@ enum Microphone {
     private static func notifyDenied() {
         guard !quiet, UIApplication.shared.applicationState != .active else { return }
         let c = UNMutableNotificationContent()
-        c.title = String(localized: "Microphone off for Tether")
+        c.title = String(localized: "Microphone off for AzadiLink")
         c.body = String(localized: "The other side cannot hear you. Allow the microphone in Settings › Privacy & Security › Microphone.")
         c.interruptionLevel = .timeSensitive
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "mic-denied", content: c, trigger: nil))
@@ -134,7 +147,7 @@ enum Microphone {
     /// The call screen's and the Link tab's line for a warning.
     static func text(_ w: MicWarning) -> String {
         switch w {
-        case .denied: return String(localized: "Microphone off for Tether: the other side cannot hear you. Allow it in Settings › Privacy & Security › Microphone.")
+        case .denied: return String(localized: "Microphone off for AzadiLink: the other side cannot hear you. Allow it in Settings › Privacy & Security › Microphone.")
         case .silent: return String(localized: "This iPhone's microphone gives no sound: the other side may not hear you.")
         }
     }

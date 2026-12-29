@@ -619,18 +619,27 @@ final class CallController: NSObject {
                                       incoming: false, sub: sub)
         model.showCallScreen = true
         model.callScreenDismissed = false
-        #if DEBUG
         if AppModel.demoLinked {
             pendingOutgoing = uuid
             pendingNumber = clean
+            if model.demoRunning { demoConnect(uuid) }
             return
         }
-        #endif
         let action = CXStartCallAction(call: uuid, handle: CXHandle(type: .phoneNumber, value: clean))
         action.contactIdentifier = model.name(for: clean)
         request(action) { error in
             NSLog("[calls] start failed: %@", "\(error)")
             self.model.callScreen = nil; self.model.lastError = String(localized: "Call failed")
+        }
+    }
+
+    /// "Try the demo": the made-up call is answered after a moment (no audio, CallKit is not involved).
+    private func demoConnect(_ uuid: UUID) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, self.model.callScreen?.uuid == uuid, self.model.callScreen?.state == "dialing" else { return }
+            self.model.callScreen?.state = "active"
+            self.model.callScreen?.connectedAt = Date()
         }
     }
 
@@ -652,12 +661,10 @@ final class CallController: NSObject {
     /// Hang up from our call screen: done here at once (the Android phone is told, audio stops, the screen closes),
     /// then CallKit is told; if CallKit refuses (it may not know the call yet), its call is ended by report.
     func end(_ uuid: UUID) {
-        #if DEBUG
         if AppModel.demoLinked {
             performEnd(uuid)
             return
         }
-        #endif
         endedHere.insert(uuid)
         performEnd(uuid)
         controller.request(CXTransaction(action: CXEndCallAction(call: uuid))) { [weak self] error in
@@ -674,8 +681,14 @@ final class CallController: NSObject {
         }
     }
     func answer(_ uuid: UUID) { run(CXAnswerCallAction(call: uuid)) }
-    func setMuted(_ uuid: UUID, _ on: Bool) { run(CXSetMutedCallAction(call: uuid, muted: on)) }
-    func setHeld(_ uuid: UUID, _ on: Bool) { run(CXSetHeldCallAction(call: uuid, onHold: on)) }
+    func setMuted(_ uuid: UUID, _ on: Bool) {
+        if model.demoRunning { model.callScreen?.muted = on; return }
+        run(CXSetMutedCallAction(call: uuid, muted: on))
+    }
+    func setHeld(_ uuid: UUID, _ on: Bool) {
+        if model.demoRunning { model.callScreen?.held = on; return }
+        run(CXSetHeldCallAction(call: uuid, onHold: on))
+    }
     func dtmf(_ uuid: UUID, _ digit: String) { run(CXPlayDTMFCallAction(call: uuid, digits: digit, type: .singleTone)) }
 
     /// Answers a ringing call by its Android phone id (debug auto-answer).

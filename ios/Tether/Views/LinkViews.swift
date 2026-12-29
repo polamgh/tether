@@ -6,6 +6,7 @@ import TetherCore
 struct LinkView: View {
     @Environment(\.appModel) private var model
     @AppStorage(BatteryAlert.key) private var batteryThreshold = BatteryAlert.initial
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
     @State private var scanning = false
     @State private var confirmUnpair = false
     @State private var reporting = false
@@ -19,17 +20,27 @@ struct LinkView: View {
         NavigationStack {
             ScrollViewReader { scroller in
             List {
+                Group {
+                Section { HeroCard(state: stateLine) }
                 if !model.isPaired {
                     SetupGuideSection(
                         status: stateLine,
                         linkState: model.linkState
                     ) { scanning = true }
+                    if !AppModel.demoMode {
+                        Section {
+                            Button { model.startDemo() } label: { Label("Try the demo", systemImage: "theatermasks.fill").labelStyle(.tile(.indigo)) }
+                                .accessibilityIdentifier("link.demo")
+                        } footer: {
+                            Text("See every screen with made-up people and messages, without an Android phone. Nothing is sent or saved.")
+                        }
+                    }
                 } else {
                     Section {
                         HStack(spacing: 14) {
                             Image(systemName: model.linkState.isConnected ? "antenna.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
                                 .font(.system(size: 34))
-                                .foregroundStyle(model.linkState.isConnected ? .teal : .secondary)
+                                .foregroundStyle(model.linkState.isConnected ? Color("AccentColor") : .secondary)
                                 .frame(width: 48)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(model.peerName).font(.headline)
@@ -49,31 +60,32 @@ struct LinkView: View {
                         NavigationLink {
                             FirstCallView()
                         } label: {
-                            Label("Test your first call", systemImage: "phone")
+                            Label("Test your first call", systemImage: "phone.fill").labelStyle(.tile(Color("FlagGreen")))
                         }
                         .accessibilityIdentifier("link.firstCall")
                     }
 
                     Section {
                         Label {
-                            Text("Tether keeps the link in the background and when the screen is locked. Swiping Tether away in the app switcher stops it until you open it again: iOS does not relaunch a force-quit app for Bluetooth.")
+                            Text("AzadiLink keeps the link in the background and when the screen is locked. Swiping AzadiLink away in the app switcher stops it until you open it again: iOS does not relaunch a force-quit app for Bluetooth.")
                                 .font(.footnote)
                         } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                            Image(systemName: "exclamationmark.triangle.fill")
                         }
+                        .labelStyle(.tile(.orange))
                     }
                 }
 
-                SigningSection()
-
                 if let s = model.status {
-                    Section("Phone") {
-                        LabeledContent("Battery", value: "\(s.battery)%" + (s.charging ? " ⚡︎" : ""))
-                        Picker("Low battery alert", selection: $batteryThreshold) {
+                    Section {
+                        TileValue("Battery", "battery.75percent", Color("FlagGreen"), value: "\(s.battery)%" + (s.charging ? " ⚡︎" : ""))
+                        Picker(selection: $batteryThreshold) {
                             Text("Off").tag(0)
                             ForEach(BatteryAlert.choices.dropFirst(), id: \.self) { level in
                                 Text(verbatim: "\(level)%").tag(level)
                             }
+                        } label: {
+                            Label("Low battery alert", systemImage: "bell.badge.fill").labelStyle(.tile(Color("FlagRed")))
                         }
                         .accessibilityIdentifier("link.lowBattery")
                         .onChangeCompat(of: batteryThreshold) { _ in
@@ -85,11 +97,13 @@ struct LinkView: View {
                             LabeledContent {
                                 HStack(spacing: 6) { SimStatus(sim: sim, showName: false); Text(sim.carrier) }
                             } label: {
-                                Text("SIM \(sim.slot + 1) · \(sim.name)")
+                                Label { Text("SIM \(sim.slot + 1) · \(sim.name)") } icon: { Image(systemName: "simcard.fill") }.labelStyle(.tile(.blue))
                             }
                         }
-                        LabeledContent("Default phone app", value: s.dialer ? String(localized: "Tether") : String(localized: "Not set"))
-                        LabeledContent("Wireless debugging", value: s.adbWifi ? String(localized: "On") : String(localized: "Off"))
+                        TileValue("Default phone app", "phone.fill", Color("FlagGreen"), value: s.dialer ? String(localized: "Tether") : String(localized: "Not set"))
+                        TileValue("Wireless debugging", "wifi", .gray, value: s.adbWifi ? String(localized: "On") : String(localized: "Off"))
+                    } header: {
+                        SectionTitle("Phone", "candybarphone")
                     }
                     CallSimSection(sims: s.sims)
                     TextSimSection(sims: s.sims)
@@ -109,6 +123,7 @@ struct LinkView: View {
                                 } icon: {
                                     Image(systemName: "simcard.2")
                                 }
+                                .labelStyle(.tile(.blue))
                             }
                             .disabled(model.netPending != nil || !model.linkState.isConnected)
                             .accessibilityIdentifier("link.dataSim")
@@ -131,7 +146,7 @@ struct LinkView: View {
                                             Text("Network · \(sim.name)")
                                             if model.netPending == "rat\(sim.slot)" { ProgressView().controlSize(.small) }
                                         }
-                                    } icon: { Image(systemName: "cellularbars") }
+                                    } icon: { Image(systemName: "cellularbars") }.labelStyle(.tile(.gray))
                                 }
                                 .disabled(model.netPending != nil || !model.linkState.isConnected)
                                 .accessibilityIdentifier("link.network.\(sim.slot)")
@@ -141,7 +156,7 @@ struct LinkView: View {
                             Text(e).font(.footnote).foregroundStyle(.red)
                         }
                     } header: {
-                        Text("Internet")
+                        SectionTitle("Internet", "network")
                     } footer: {
                         Text("Turn on the hotspot and join it in Settings › Wi-Fi to use the Android phone's internet here. Bluetooth tethering is slower: after switching it on, tap the Android phone in Settings › Bluetooth. Airplane mode keeps Bluetooth on so this link stays up; if the link is not back within 90 seconds it switches itself off. The hotspot and Bluetooth tethering come back on after it.")
                     }
@@ -150,7 +165,7 @@ struct LinkView: View {
                         PhoneToolsSection(status: s, tools: t).id("phonetools")
                     }
                     Section {
-                        LabeledContent("Audio helper", value: s.helper.state == "running" ? String(localized: "Running") : String(localized: "Stopped"))
+                        TileValue("Audio helper", "waveform", Color("FlagGreen"), value: s.helper.state == "running" ? String(localized: "Running") : String(localized: "Stopped"))
                             .accessibilityIdentifier("link.audioHelper")
                         if s.helper.audioUnavailable {
                             Text("Call audio is not available on this Android phone: it needs Android 11 or later. Calls are still answered, placed and ended here, but you hear and speak on the Android phone.")
@@ -221,7 +236,7 @@ struct LinkView: View {
                             }
                         }
                     } header: {
-                        Text("Call audio")
+                        SectionTitle("Call audio", "waveform")
                     } footer: {
                         if let mic = s.helper.mic {
                             Text(CallAudioRows.micFooter(mic))
@@ -240,7 +255,7 @@ struct LinkView: View {
                         LabeledContent {
                             Text("\(model.blockLists.blocked.count)")
                         } label: {
-                            Label("Blocked Contacts", systemImage: "hand.raised")
+                            Label("Blocked Contacts", systemImage: "hand.raised.fill").labelStyle(.tile(Color("FlagRed")))
                         }
                     }
                     .accessibilityIdentifier("link.blocked")
@@ -250,24 +265,36 @@ struct LinkView: View {
 
                 Section {
                     if let last = model.lastSync {
-                        LabeledContent("Last sync", value: last.formatted(date: .omitted, time: .shortened))
+                        TileValue("Last sync", "clock.fill", .gray, value: last.formatted(date: .omitted, time: .shortened))
                     }
-                    Button("Sync everything again") { model.requestSync(full: true) }.disabled(!model.linkState.isConnected)
-                    NavigationLink("Link log") { LinkLogView() }
+                    Button { model.requestSync(full: true) } label: { Label("Sync everything again", systemImage: "arrow.triangle.2.circlepath").labelStyle(.tile(.blue)) }.disabled(!model.linkState.isConnected)
+                    NavigationLink { LinkLogView() } label: { Label("Link log", systemImage: "list.bullet.rectangle.fill").labelStyle(.tile(.gray)) }
                         .accessibilityIdentifier("link.log")
-                    NavigationLink("Send a problem report") { ProblemReportView() }
+                    NavigationLink { ProblemReportView() } label: { Label("Send a problem report", systemImage: "ladybug.fill").labelStyle(.tile(.orange)) }
                         .accessibilityIdentifier("link.report")
                     if model.isPaired {
-                        Button("Pair again") { scanning = true }
+                        Button { scanning = true } label: { Label("Pair again", systemImage: "qrcode.viewfinder").labelStyle(.tile(Color("FlagGreen"))) }
                             .accessibilityIdentifier("link.pairAgain")
-                        Button("Unpair", role: .destructive) { confirmUnpair = true }
+                        Button(role: .destructive) { confirmUnpair = true } label: { Label("Unpair", systemImage: "xmark").labelStyle(.tile(Color("FlagRed"))) }
                             .accessibilityIdentifier("link.unpair")
                     }
+                }
+                Section {
+                    Picker(selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+                    } label: {
+                        Label("Appearance", systemImage: "circle.lefthalf.filled").labelStyle(.tile(.indigo))
+                    }
+                    .accessibilityIdentifier("link.appearance")
+                    NavigationLink { AboutView() } label: { Label("About", systemImage: "heart.fill").labelStyle(.tile(Color("FlagRed"))) }.accessibilityIdentifier("link.about")
                 }
                 #if DEBUG
                 DeveloperSection()
                 #endif
+                }
+                .listRowBackground(Color("Card"))
             }
+            .onSurface()
             .accessibilityIdentifier("link.list")
             #if DEBUG
             // -TetherDemoVPN: start scrolled to the VPN section (screenshots).
@@ -320,7 +347,7 @@ struct LinkView: View {
         case .connecting, .handshaking: String(localized: "Connecting…")
         case .searching: model.isPaired ? String(localized: "Searching for Android phone…") : String(localized: "Not paired")
         case .poweredOff: String(localized: "Bluetooth is off")
-        case .unauthorized: String(localized: "Allow Bluetooth for Tether in Settings")
+        case .unauthorized: String(localized: "Allow Bluetooth for AzadiLink in Settings")
         case .unpaired: String(localized: "Not paired")
         }
     }
@@ -348,10 +375,11 @@ private struct FirstCallView: View {
             let flags = model.firstCallChecks
             let setup = readiness
             List {
+                Group {
                 Section {
                     Text(setup)
                 } header: {
-                    Text("Call setup")
+                    SectionTitle("Call setup", "phone.badge.checkmark")
                 }
                 Section {
                     Text("Ask someone you know to call the SIM number while this device is locked. Answer here when it rings.")
@@ -377,7 +405,10 @@ private struct FirstCallView: View {
                         .disabled(flags == 0)
                         .accessibilityIdentifier("firstCall.clear")
                 }
+                }
+                .listRowBackground(Color("Card"))
             }
+            .onSurface()
             .navigationTitle("Test your first call")
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -410,7 +441,7 @@ private struct SetupGuideSection: View {
     let linkState: TetherLink.State
     let scan: () -> Void
 
-    /// The app's own teal (Assets › AccentColor), as on every other screen.
+    /// The app's own colour (Assets › AccentColor), as on every other screen.
     private let accent = Color("AccentColor")
 
     private var bluetoothUnavailable: Bool { linkState == .poweredOff || linkState == .unauthorized }
@@ -447,7 +478,7 @@ private struct SetupGuideSection: View {
                 Button(action: scan) {
                     Label("Scan Pairing Code", systemImage: "qrcode.viewfinder")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(Color("OnAccent"))
                         .multilineTextAlignment(.center)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity)
@@ -475,9 +506,9 @@ private struct SetupGuideSection: View {
             step(2, title: "Show the pairing code",
                  detail: "In Tether on Android, tap Pair iPhone. The QR code is available for five minutes.")
             step(3, title: "Scan with this device",
-                 detail: "Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner.")
+                 detail: "Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in AzadiLink. You can also enter the code manually from the scanner.")
         } header: {
-            Text("Set up")
+            SectionTitle("Set up", "list.number")
         } footer: {
             Label("Calls and texts stay on your devices and travel over an encrypted Bluetooth link.",
                   systemImage: "lock.shield")
@@ -536,14 +567,14 @@ struct VPNSection: View {
                 Text(model.net?.vpn == true ? String(localized: "On") : model.net?.vpn == false ? String(localized: "Off") : "–")
                     .foregroundStyle(model.net?.vpn == true ? Color.green : Color.secondary)
             } label: {
-                Label("VPN on the Android phone", systemImage: "lock.shield")
+                Label("VPN on the Android phone", systemImage: "lock.shield").labelStyle(.tile(.indigo))
             }
             NetToggle(title: "Share VPN", icon: "network.badge.shield.half.filled", what: "share", value: model.net?.share)
             if model.net?.share == true {
                 IPhoneProxySetup(proxy: model.net?.proxy)
             }
         } header: {
-            Text("VPN")
+            SectionTitle("VPN", "lock.shield.fill")
         } footer: {
             Text("Turn the VPN on in its own app on the Android phone. The phone's hotspot and Bluetooth tethering do not go through it (Android sends tethered traffic straight out), so Share VPN runs a proxy on the phone whose traffic does. This iPhone can use it over the hotspot (one-time proxy setting); over Bluetooth tethering only with a proxy app.")
         }
@@ -672,7 +703,7 @@ struct ProblemReportView: View {
                 Text("Phone numbers, names, message text, e-mail, addresses and keys are removed. Read it before you post it.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .padding(.horizontal).padding(.vertical, 8).frame(maxWidth: .infinity)
-                    .background(Color(.systemGroupedBackground))
+                    .background { AppSurface() }
             }
         }
         .task { await build() }
@@ -697,6 +728,7 @@ struct BlockedListView: View {
 
     @ViewBuilder private var bodyContent: some View {
         List {
+            Group {
             Section {
                 ForEach(model.blockLists.blocked, id: \.self) { n in
                     VStack(alignment: .leading, spacing: 2) {
@@ -719,7 +751,10 @@ struct BlockedListView: View {
                     Text("Tether rejects these calls and does not forward these messages to your devices.")
                 }
             }
+            }
+            .listRowBackground(Color("Card"))
         }
+        .onSurface()
         .overlay {
             if model.blockLists.blocked.isEmpty { EmptyStateView("No Blocked Contacts", systemImage: "hand.raised") }
         }
@@ -737,7 +772,7 @@ struct PhoneLinksSection: View {
 
     @ViewBuilder private var bodyContent: some View {
         Section {
-            Toggle(isOn: $inPhoneRecents) { Label("Show calls in the Phone app", systemImage: "clock.arrow.circlepath") }
+            Toggle(isOn: $inPhoneRecents) { Label("Show calls in the Phone app", systemImage: "clock.arrow.circlepath").labelStyle(.tile(.blue)) }
                 .onChangeCompat(of: inPhoneRecents) { _ in model.calls.applyRecentsSetting() }
             Toggle(isOn: Binding(get: { mirror }, set: { on in
                 mirror = on
@@ -746,50 +781,15 @@ struct PhoneLinksSection: View {
                 } else {
                     model.contactsMirror.turnOff()
                 }
-            })) { Label("Copy contacts to this iPhone", systemImage: "person.crop.circle.badge.plus") }
+            })) { Label("Copy contacts to this iPhone", systemImage: "person.crop.circle.badge.plus").labelStyle(.tile(Color("FlagGreen"))) }
                 .accessibilityIdentifier("link.contactsMirror")
             if mirror, let s = model.contactsMirrorStatus {
                 Text(s).font(.footnote).foregroundStyle(.secondary)
             }
         } header: {
-            Text("Numbers in other apps")
+            SectionTitle("Numbers in other apps", "person.crop.rectangle.stack.fill")
         } footer: {
-            Text("Copy contacts puts the Android phone's contacts in a \"Tether\" group in this iPhone's Contacts, kept up to date, so the Phone app, Siri and caller ID show their names; numbers already in your own contacts are left out. Switching it off deletes exactly those copies. Calls made here also appear in the Phone app's Recents; tapping one calls back through the Android phone. To call numbers you tap in other apps, choose this app in Settings › Apps › Default Apps › Calling (needs a paid Apple developer account), or use the \"Call with\" shortcut in the Shortcuts app.")
-        }
-    }
-}
-
-/// How long this build's signature still lasts (refreshed in the sideloading tool, or tools/reinstall-ios.sh for own builds).
-struct SigningSection: View {
-    @State private var profileDate = Signing.expiry
-    var body: some View {
-        Group {
-            if let expiry = profileDate {
-                TimelineView(.periodic(from: .now, by: 60)) { context in
-                    renewal(expiry, days: max(0, Int(ceil(expiry.timeIntervalSince(context.date) / 86_400))))
-                }
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            profileDate = Signing.expiry
-        }
-    }
-
-    private func renewal(_ expiry: Date, days: Int) -> some View {
-        Group {
-            Section {
-                LabeledContent("App expires") {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(days == 0 ? String(localized: "Today") : String(localized: "in \(days) days"))
-                            .foregroundStyle(days <= 2 ? Color.red : (days <= 4 ? Color.orange : Color.primary))
-                        Text(expiry.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            } header: {
-                Text("Renewal")
-            } footer: {
-                Text("Refresh the app before this date in the tool you installed it with (SideStore, AltStore or Sideloadly). A free Apple account's signature lasts 7 days.")
-            }
+            Text("Copy contacts puts the Android phone's contacts in an \"AzadiLink\" group in this iPhone's Contacts, kept up to date, so the Phone app, Siri and caller ID show their names; numbers already in your own contacts are left out. Switching it off deletes exactly those copies. Calls made here also appear in the Phone app's Recents; tapping one calls back through the Android phone. To call numbers you tap in other apps, use the \"Call with\" shortcut in the Shortcuts app.")
         }
     }
 }
@@ -887,14 +887,14 @@ struct PhoneToolsSection: View {
             }
             if tools.find == true {
                 Toggle(isOn: Binding(get: { model.finding }, set: { model.setFinding($0) })) {
-                    Label("Find phone", systemImage: "bell.and.waves.left.and.right")
+                    Label("Find phone", systemImage: "bell.and.waves.left.and.right").labelStyle(.tile(.orange))
                 }
                 .tint(.green).disabled(!model.linkState.isConnected)
             }
             if tools.ringer == true, let mode = status.ringer {
                 Picker(selection: Binding(get: { mode }, set: { model.setRinger($0) })) {
                     Text("Ring").tag("normal"); Text("Vibrate").tag("vibrate"); Text("Silent").tag("silent")
-                } label: { Label("Ringer", systemImage: "bell") }
+                } label: { Label("Ringer", systemImage: "bell").labelStyle(.tile(.blue)) }
                 .disabled(!model.linkState.isConnected)
                 if status.dnd == false {
                     Text("Silent needs Do Not Disturb access for Tether on the Android phone.").font(.footnote).foregroundStyle(.secondary)
@@ -902,7 +902,7 @@ struct PhoneToolsSection: View {
             }
             if let e = model.phoneToolError { Text(e).font(.footnote).foregroundStyle(.red) }
         } header: {
-            Text("Phone tools")
+            SectionTitle("Phone tools", "wrench.and.screwdriver.fill")
         } footer: {
             Text("Carrier codes are sent from the Android phone's SIM and may cost money. Find phone rings the Android phone loudly for up to 30 seconds, until it is unlocked or you switch it off.")
         }
@@ -929,6 +929,7 @@ struct NetToggle: View {
             } icon: {
                 Image(systemName: icon)
             }
+            .labelStyle(.tile(what == "airplane" ? .orange : what == "share" ? .indigo : what == "bt" ? .blue : Color("FlagGreen")))
         }
         .tint(.green)
         .disabled(value == nil || model.netPending != nil || !model.linkState.isConnected)
@@ -944,7 +945,7 @@ struct PairingView: View {
     @State private var cameraState: QRScanner.State = .starting
     @State private var completed = false
 
-    /// The app's own teal (Assets › AccentColor), as on every other screen.
+    /// The app's own colour (Assets › AccentColor), as on every other screen.
     private let accent = Color("AccentColor")
 
     var body: some View {
@@ -970,7 +971,7 @@ struct PairingView: View {
                     Button { openManualEntry() } label: {
                         Label("Enter Code Manually", systemImage: "keyboard")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.black)
+                            .foregroundStyle(Color("OnAccent"))
                             .multilineTextAlignment(.center)
                             .padding(.vertical, 6)
                             .frame(maxWidth: .infinity)
@@ -1090,6 +1091,7 @@ struct ManualPairingView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     TextField("tether1:…", text: $typed, axis: .vertical)
                         .accessibilityLabel(Text("Pairing code"))
@@ -1122,7 +1124,10 @@ struct ManualPairingView: View {
                         Text("Paste a pairing link or type the code from Tether on your Android phone.")
                     }
                 }
+                }
+                .listRowBackground(Color("Card"))
             }
+            .onSurface()
             .navigationTitle("Enter Code Manually")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1142,7 +1147,7 @@ struct ManualPairingView: View {
     }
 }
 
-private struct QRScanner: UIViewControllerRepresentable {
+struct QRScanner: UIViewControllerRepresentable {
     enum State {
         case starting, ready, permissionDenied, unavailable
     }

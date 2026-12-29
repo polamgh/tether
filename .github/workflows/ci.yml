@@ -105,6 +105,8 @@ jobs:
       - name: Example MacCentral (build only, it needs Bluetooth)
         working-directory: examples/swift/MacCentral
         run: swift build
+      - name: tinyasr (dictation in the iPhone app)
+        run: tools/get-tinyasr.sh
       - name: XcodeGen
         run: brew install xcodegen && cd ios && xcodegen generate --quiet
       # Release, as the published IPA is built: the unit tests below build Debug, so both configurations are checked.

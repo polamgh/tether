@@ -51,7 +51,8 @@ final class AppModel {
 
     /// Debug demo mode (-TetherDemo…): made-up data, never connects and never saves, so it cannot touch the
     /// real pairing or the real synced data on a device that is also used for real.
-    static let demoMode: Bool = {
+    /// Also switched on by the owner (`startDemo`, "Try the demo" on the Link tab).
+    private(set) static var demoMode: Bool = {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments
         return a.contains("-TetherDemo") || a.contains("-TetherDemoCall")
@@ -61,13 +62,15 @@ final class AppModel {
     }()
     /// Debug demo with -TetherDemoLinked (the UI tests): the screens act as if paired and linked, so what needs the
     /// Android phone is enabled. Nothing reaches a phone: the real link has no session and drops every send.
-    static let demoLinked: Bool = {
+    private(set) static var demoLinked: Bool = {
         #if DEBUG
         return demoMode && ProcessInfo.processInfo.arguments.contains("-TetherDemoLinked")
         #else
         return false
         #endif
     }()
+    /// The demo the owner started ("Try the demo"): every screen with made-up data, without an Android phone.
+    private(set) var demoRunning = false
     @PerceptionIgnored let link: TetherLink
     /// The Android phone's contacts in this iPhone's Contacts (Link › Numbers in other apps; off by default).
     @PerceptionIgnored lazy var contactsMirror: ContactsMirror = {
@@ -141,7 +144,7 @@ final class AppModel {
     #endif
     var activeCalls: [String: CallInfo] = [:]
     /// The in-app call screen (CallKit shows system UI only for incoming calls).
-    var callScreen: CallScreen? { didSet { if oldValue?.uuid != callScreen?.uuid || oldValue?.state != callScreen?.state || oldValue?.speaker != callScreen?.speaker { calls.updateProximity() } } }
+    var callScreen: CallScreen? { didSet { if callScreen != nil, NearbyService.shared.call != nil { NearbyService.shared.endCall() }; if oldValue?.uuid != callScreen?.uuid || oldValue?.state != callScreen?.state || oldValue?.speaker != callScreen?.speaker { calls.updateProximity() } } }
     var showCallScreen = false
     /// Calls whose audio is on another client (protocol §5.1): "On … · Move here".
     var remoteCalls: [CallInfo] = []
@@ -164,7 +167,7 @@ final class AppModel {
 
     private init() {
         data = AppModel.demoMode || AppModel.runningTests ? Snapshot() : store.load()
-        link = TetherLink(store: identity, restoreID: "app.tether.central")
+        link = TetherLink(store: identity, restoreID: "app.tether.central", onlyWhenPaired: true)
         extensionPort = LinkExtensionPort(link: link)
         link.delegate = LinkBridge.shared
         link.log = { msg in NSLog("[link] %@", msg); LinkJournal.shared.add(msg) }
@@ -177,7 +180,6 @@ final class AppModel {
         #endif
     }
 
-    #if DEBUG
     func injectDemo(sms: [Sms], contacts: [Contact], recents: [CallEntry], status: StatusBody, lists: BlockLists? = nil) {
         data.sms = sms; data.contacts = contacts; data.recents = recents; data.lastStatus = status; data.lists = lists
         rebuildIndex()
@@ -190,7 +192,39 @@ final class AppModel {
             }
         }
     }
-    #endif
+
+    /// Fills the app with made-up data so it can be tried without an Android phone. Nothing is sent or saved.
+    func startDemo() {
+        guard !isPaired, !Self.demoMode else { return }
+        Self.demoMode = true
+        Self.demoLinked = true
+        demoRunning = true
+        loadDemo([])
+        NearbyService.shared.startDemo()
+        Router.shared.tab = .messages
+    }
+
+    func stopDemo() {
+        guard demoRunning else { return }
+        callScreen = nil; showCallScreen = false; showUssd = false; net = nil; ussdResult = nil; ussdLines = []
+        Self.demoMode = false
+        Self.demoLinked = false
+        demoRunning = false
+        data = store.load()
+        rebuildIndex()
+        linkState = .unpaired
+        NearbyService.shared.stopDemo()
+        Router.shared.tab = .nearby
+    }
+
+    /// The demo has no Android phone to send a text: it counts as sent after a moment.
+    private func demoSent(_ id: Int64) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(700))
+            guard let self, self.demoRunning, let i = self.data.sms.firstIndex(where: { $0.id == id }) else { return }
+            self.data.sms[i].box = 2
+        }
+    }
 
     /// Add your extension here (one line), see docs/EXTENDING.md.
     private func registerExtensions() {
@@ -213,7 +247,7 @@ final class AppModel {
         extensionLine = echo.ping(s) == nil ? "Not sent" : "Waiting for the Android phone…"
     }
 
-    var isPaired: Bool { identity.peerKey != nil || AppModel.demoLinked }
+    var isPaired: Bool { demoRunning || identity.peerKey != nil || AppModel.demoLinked }
     var peerName: String { identity.peerName ?? "Android" }
 
     // MARK: derived data
@@ -423,7 +457,7 @@ final class AppModel {
     }
 
     private func rebuildIndex() {
-        if !AppModel.runningTests { contactsMirror.contactsChanged(data.contacts) }
+        if !AppModel.runningTests && !AppModel.demoMode { contactsMirror.contactsChanged(data.contacts) }
         var n: [String: String] = [:], p: [String: String] = [:]
         for c in data.contacts {
             for ph in c.phones {
@@ -535,6 +569,7 @@ final class AppModel {
         if linkState.isConnected {
             let id = send(MsgType.smsSend, SmsSend(to: to, body: text, sub: sub), expectReply: true)
             pendingSms[id] = placeholder
+            if demoRunning { demoSent(localId) }
         } else {
             outbox.append(OutboxItem(to: to, body: text, sub: sub, placeholder: localId))
             persist()
@@ -682,9 +717,7 @@ final class AppModel {
         }
         ussdPending = true; ussdResult = nil
         ussdLines.append(UssdLine(fromMe: true, text: code))
-        #if DEBUG
         if AppModel.demoLinked { demoUssd(code); return }
-        #endif
         send(MsgType.ussdSend, UssdSend(code: code, sub: sub), expectReply: true)
         ussdTimeout()
     }
@@ -703,9 +736,7 @@ final class AppModel {
         guard ussdSessionOpen, !ussdPending, linkState.isConnected, UssdLine.isReply(text) else { return }
         ussdPending = true
         ussdLines.append(UssdLine(fromMe: true, text: text))
-        #if DEBUG
         if AppModel.demoLinked { demoUssd(text); return }
-        #endif
         send(MsgType.ussdReply, UssdReply(text: text), expectReply: true)
         ussdTimeout()
     }
@@ -738,7 +769,6 @@ final class AppModel {
         ussdSessionOpen = r.ok && r.session == true
     }
 
-    #if DEBUG
     /// Demo mode: a carrier menu without an Android phone (screenshots, UI tests): a code opens a menu, "1" ends it.
     private func demoUssd(_ input: String) {
         Task { @MainActor [weak self] in
@@ -753,7 +783,6 @@ final class AppModel {
             }
         }
     }
-    #endif
 
     func setFinding(_ on: Bool) {
         guard linkState.isConnected else { return }
@@ -803,6 +832,7 @@ final class AppModel {
             extensionPort.isUp = true
             extensions.linkUp(extensionPort)
             lastError = nil
+            Notifications.shared.askPermission()
             requestSync()
             flushOutbox()
             // Paired and linked: ask for the microphone now, not when a call is answered from the lock screen.

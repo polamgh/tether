@@ -55,7 +55,7 @@ final class AppEvents: @unchecked Sendable {
         let info = Bundle.main.infoDictionary
         let v = info?["CFBundleShortVersionString"] as? String ?? "?"
         let b = info?["CFBundleVersion"] as? String ?? "?"
-        return "Cellular \(v) (\(b)) · iPhone app"
+        return "AzadiLink \(v) (\(b)) · iPhone app"
     }
 
     // MARK: Device
@@ -83,17 +83,12 @@ final class AppEvents: @unchecked Sendable {
         switch s { case .nominal: "nominal"; case .fair: "fair"; case .serious: "serious"; case .critical: "critical"; @unknown default: "unknown" }
     }
 
-    /// An embedded provisioning profile means a sideloaded build (SideStore, AltStore, Sideloadly, Xcode); none means
-    /// the App Store, TestFlight or a tool that installs without one (TrollStore).
+    /// Only builds from Xcode carry a provisioning profile; the App Store and TestFlight remove it.
     static func installKind() -> String {
         #if targetEnvironment(simulator)
         return "Simulator"
         #else
-        if Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") != nil {
-            if let e = Signing.expiry { return "sideloaded, signature runs out \(ProblemReport.dateText(e, timeZone: .current)) (\(Signing.daysLeft ?? 0) days)" }
-            return "sideloaded"
-        }
-        return "no embedded profile (App Store, TestFlight or TrollStore)"
+        return Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") != nil ? "development build" : "App Store or TestFlight"
         #endif
     }
 

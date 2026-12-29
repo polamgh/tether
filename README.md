@@ -1,3 +1,9 @@
+> **AzadiLink (this fork):** an iPhone app based on Tether that also works on its own: *Nearby* lets two iPhones text and
+> call each other without internet. The iOS app here is AzadiLink; the Android app and the rest are Tether's.
+> Messages can be dictated in Persian and English on the device, with [tinyasr](https://github.com/dkaraush/tinyasr)
+> (GPL-3.0): run `tools/get-tinyasr.sh` once before building; the built iPhone app is under the GPL, see [NOTICE](NOTICE).
+> See [docs/APPSTORE.md](docs/APPSTORE.md) and [PRIVACY.md](PRIVACY.md).
+
 <p align="center">
   <img src="docs/images/logo.svg" width="112" alt="Tether logo">
 </p>

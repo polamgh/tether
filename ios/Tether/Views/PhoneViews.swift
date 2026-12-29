@@ -45,11 +45,12 @@ struct RecentsView: View {
                 }
                 .contentShape(Rectangle())
                 .accessibilityIdentifier("recent.\(e.id)")
+                .listRowBackground(Color.clear)
                 .onTapGesture { callBack(e) }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     // Like Phone: a swipe deletes the entry at once (from the Android phone and every device).
                     Button(role: .destructive) { model.deleteRecents([e.id]) } label: { Label("Delete", systemImage: "trash") }
-                    Button { message(e.num) } label: { Label("Message", systemImage: "message") }.tint(.teal)
+                    Button { message(e.num) } label: { Label("Message", systemImage: "message") }.tint(.indigo)
                 }
                 .contextMenu {
                     if !PhoneNumber.digits(e.num).isEmpty && model.name(for: e.num) == nil {
@@ -67,7 +68,8 @@ struct RecentsView: View {
                 }
             }
             .listStyle(.plain)
-            .accessibilityIdentifier("recents.list")
+            .accessibilityIdentifier("recents.list")   // before the surface, which would carry it too
+            .onSurface()
             .scrollDismissesKeyboard(.immediately)
             .refreshable { model.requestSync() }
             .onAppear { model.markRecentsSeen() }
@@ -208,7 +210,7 @@ struct KeypadView: View {
                                     Text(k.1).font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
                                 }
                                 .frame(width: 78, height: 78)
-                                .background(Color(.secondarySystemBackground), in: Circle())
+                                .glassCard(26)
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("key.\(k.0)")
@@ -225,7 +227,8 @@ struct KeypadView: View {
                 // call it ran on the Android phone's own screen and nothing came back here (owner, 2026-12-01).
                 Button { if UssdCode.isValid(number) { model.startUssd(number, sub: sub) } else { model.dial(number, sub: sub) } } label: {
                     Image(systemName: "phone.fill").font(.system(size: 30)).foregroundStyle(.white).accessibilityLabel(Text("Call"))
-                        .frame(width: 78, height: 78).background(.green, in: Circle())
+                        .frame(width: 78, height: 78).background(Color("FlagGreen").gradient, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .shadow(color: Color("FlagGreen").opacity(0.4), radius: 12, y: 5)
                 }
                 .disabled(number.isEmpty || !model.linkState.isConnected)
                 .accessibilityIdentifier("keypad.call")
@@ -241,6 +244,8 @@ struct KeypadView: View {
             .environment(\.layoutDirection, .leftToRight)
             Spacer()
         }
+        .frame(maxWidth: .infinity)
+        .background { AppSurface() }
         .onAppear {
             if sub == nil { sub = model.keypadSim }
             #if DEBUG

@@ -46,6 +46,11 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
             UNNotificationCategory(identifier: Self.smsCategory, actions: [reply], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.otpCategory, actions: [copy, reply], intentIdentifiers: []),
         ])
+        // Without an Android phone there is nothing to notify about yet: asked after pairing (AppModel.linkChanged).
+        if MainActor.assumeIsolatedCompat({ AppModel.shared.isPaired }) { askPermission() }
+    }
+
+    func askPermission() {
         // Simulator screenshots (-TetherDemoQuiet) must not be covered by the permission alert.
         if ProcessInfo.processInfo.arguments.contains("-TetherDemoQuiet") || AppModel.runningTests { return }
         center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
@@ -105,17 +110,6 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private static let batteryID = "phone-battery"
-
-    func refreshRenewalReminder() {
-        let id = "profile-renewal"
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        guard let expiry = Signing.expiry, let delay = Signing.reminderDelay(expiry: expiry, now: Date()) else { return }
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Renewal")
-        content.body = String(localized: "Refresh Cellular in your installation app before the signature expires tomorrow.")
-        center.add(UNNotificationRequest(identifier: id, content: content,
-            trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)))
-    }
 
     func clearBattery() {
         UserDefaults.standard.removeObject(forKey: Self.batteryID)

@@ -13,6 +13,7 @@ struct ContactsView: View {
     @ViewBuilder private var bodyContent: some View {
         NavigationStack {
             List {
+                Group {
                 // Favourites first, as in the Phone app (the Android phone's starred contacts).
                 if search.isEmpty && !model.favourites.isEmpty {
                     Section("Favourites") {
@@ -33,9 +34,12 @@ struct ContactsView: View {
                         .accessibilityIdentifier("contact.\(c.id)")
                     }
                 }
+                }
+                .listRowBackground(Color.clear)
             }
             .listStyle(.plain)
             .accessibilityIdentifier("contacts.list")
+            .onSurface()
             .overlay {
                 if model.data.contacts.isEmpty { EmptyStateView("No contacts", systemImage: "person.crop.circle") }
             }
@@ -116,6 +120,7 @@ struct ContactDetailView: View {
 
     @ViewBuilder private var bodyContent: some View {
         List {
+            Group {
             Section {
                 VStack(spacing: 10) {
                     Avatar(name: contact.name, photo: contact.photo, size: 96)
@@ -162,7 +167,10 @@ struct ContactDetailView: View {
                     .accessibilityIdentifier("contact.block")
                 }
             }
+            }
+            .listRowBackground(Color("Card"))
         }
+        .onSurface()
         .accessibilityIdentifier("contact.detail")
         .confirmationDialog(contact.name, isPresented: $confirmBlock, titleVisibility: .visible) {
             Button("Block Contact", role: .destructive) { for p in contact.phones { model.setBlocked(p.n, true) } }
@@ -215,6 +223,7 @@ struct AddContactView: View {
     @ViewBuilder private var bodyContent: some View {
         NavigationStack {
             Form {
+                Group {
                 Section { TextField("Name", text: $name) }
                 Section {
                     TextField("Phone", text: $phone).keyboardType(.phonePad)
@@ -224,7 +233,10 @@ struct AddContactView: View {
                     TextField("Email", text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never)
                 }
                 Section { Text("The contact is saved on your Android phone.").font(.footnote).foregroundStyle(.secondary) }
+                }
+                .listRowBackground(Color("Card"))
             }
+            .onSurface()
             .scrollDismissesKeyboard(.interactively)
             .keyboardDoneButton()
             .navigationTitle("New contact")
@@ -275,6 +287,7 @@ struct EditContactView: View {
     @ViewBuilder private var bodyContent: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     HStack { Spacer(); Avatar(name: name.isEmpty ? contact.name : name, photo: contact.photo, size: 80); Spacer() }
                         .listRowBackground(Color.clear)
@@ -307,7 +320,10 @@ struct EditContactView: View {
                     }
                 }
                 Section { Text("Changes are saved on your Android phone.").font(.footnote).foregroundStyle(.secondary) }
+                }
+                .listRowBackground(Color("Card"))
             }
+            .onSurface()
             .scrollDismissesKeyboard(.interactively)
             .keyboardDoneButton()
             .navigationTitle("Edit contact")

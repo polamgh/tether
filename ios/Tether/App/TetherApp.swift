@@ -38,7 +38,7 @@ final class Router {
     var tab: Tab = .messages
     var openThread: Int64?
 
-    enum Tab: Hashable { case recents, contacts, keypad, messages, link }
+    enum Tab: Hashable { case nearby, recents, contacts, keypad, messages, link }
 
     func open(thread: Int64) {
         tab = .messages
@@ -66,9 +66,22 @@ final class Router {
         let code: PairingCode
     }
 
+    /// A person's Nearby code opened from the Camera app, waiting for the owner's tap ("Add …?").
+    var nearbyRequest: NearbyRequest?
+
+    struct NearbyRequest: Identifiable, Equatable {
+        let id = UUID()
+        let code: PairingCode
+    }
+
     /// tel: / telprompt: (as the default calling app), tether:// call links and tether://pair links. Any web page
     /// can open these, so they never dial or pair by themselves: the owner confirms.
     func open(url: URL) {
+        if NearbyCode.isLink(url.absoluteString) {
+            if let code = NearbyCode.parse(url.absoluteString) { nearbyRequest = NearbyRequest(code: code) }
+            else { AppModel.shared.lastError = String(localized: "That code is incomplete. Show a new one on the other device and scan it again.") }
+            return
+        }
         if PairingCode.isPairLink(url.absoluteString) {
             tab = .link
             // Never log the link: it holds the pairing token.
@@ -125,6 +138,8 @@ struct TetherApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var phase
 
+    @State private var splash = SplashView.wanted
+
     var body: some Scene {
         WindowGroup {
             // As the unit tests' host the app shows nothing: the tests drive the model, not the screens.
@@ -134,16 +149,17 @@ struct TetherApp: App {
 
     private var content: some View {
         RootView()
+            .overlay { if splash { SplashView { splash = false } } }
             .environment(\.appModel, AppModel.shared)
             .environment(\.router, Router.shared)
             .onOpenURL { Router.shared.open(url: $0) }
             .onContinueUserActivity("INStartCallIntent") { Router.shared.continueActivity($0) }
             .onContinueUserActivity("INStartAudioCallIntent") { Router.shared.continueActivity($0) }
             .onChangeCompat(of: phase) { p in
+                if p == .active { NearbyService.shared.appActive(true) } else if p == .background { NearbyService.shared.appActive(false) }
                 AppModel.shared.appActive = p == .active
                 if p == .active {
                     let m = AppModel.shared
-                    if !AppModel.demoMode && !AppModel.runningTests { Notifications.shared.refreshRenewalReminder() }
                     m.calls.checkCallKit()
                     m.requestSync()
                     Microphone.askIfNeeded(paired: m.isPaired, foreground: true)

@@ -9,10 +9,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    # Written by tools/release.sh from VERSION (MARKETING_VERSION without a pre-release suffix, as App Store rules
-    # want; CURRENT_PROJECT_VERSION = the Android versionCode). The release workflow checks they agree.
-    MARKETING_VERSION: "1.3.9"
-    CURRENT_PROJECT_VERSION: "1030999"
+    # AzadiLink's own App Store version, apart from Tether's VERSION. Raise CURRENT_PROJECT_VERSION for every upload.
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
     # Team, bundle id and display name come from Config/Tether.xcconfig + Config/Local.xcconfig (docs/BUILD.md).
     CODE_SIGN_STYLE: Automatic
 packages:
@@ -27,7 +26,12 @@ targets:
     platform: iOS
     sources:
       - path: Tether
+      # Speech recognition models for dictation, made by tools/get-tinyasr.sh.
+      - path: Vendor/TinyASR/Models
+        buildPhase: resources
     dependencies:
+      - framework: Vendor/TinyASR/TinyASR.xcframework
+        embed: false
       - package: TetherCore
         product: TetherCore
       - package: Perception
@@ -43,6 +47,8 @@ targets:
         INFOPLIST_FILE: Tether/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SUPPORTS_MACCATALYST: NO
+        # tinyasr is built for Apple silicon simulators only.
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
         # Paid-team entitlements: Communication Notifications (sender's picture in notifications) and Default Calling
         # App (com.apple.developer.calling-app, iOS 18.2+: tel: links open this app). tools/reinstall-ios.sh first builds with
         # TETHER_ENTITLEMENTS=Tether/Resources/Tether.entitlements TETHER_COMM_NOTIFICATIONS=YES and falls back to

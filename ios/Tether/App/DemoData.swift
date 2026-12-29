@@ -1,15 +1,21 @@
-#if DEBUG
 import AVFoundation
 import Foundation
 import UIKit
 @_spi(TetherApp) import TetherCore
 
-/// Debug builds only: `-TetherDemo` fills the UI with made-up data and `-TetherDemoCall` opens the call
+/// The made-up data of the demo ("Try the demo" on the Link tab). In debug builds `-TetherDemo` also fills the UI with made-up data and `-TetherDemoCall` opens the call
 /// screen, so the interface can be checked in the Simulator (which has no Bluetooth).
 extension AppModel {
+    #if DEBUG
     func loadDemoIfRequested() {
         let args = ProcessInfo.processInfo.arguments
         guard args.contains("-TetherDemo") || args.contains("-TetherDemoCall") else { return }
+        loadDemo(args)
+    }
+    #endif
+
+    /// `args`: the debug launch options that pick a screen or add data; none for the owner's demo.
+    func loadDemo(_ args: [String]) {
         // -TetherDemoNoAnimations (the UI tests): screens and sheets change at once, so no step waits for an animation.
         if args.contains("-TetherDemoNoAnimations") { UIView.setAnimationsEnabled(false) }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
@@ -47,12 +53,18 @@ extension AppModel {
             (true, "Bank Mellat", "برای پشتیبانی با ۰۲۱-۸۸۷۷۶۶۵۵ یا ۰۹۱۲۱۲۳۴۵۶۷ تماس بگیرید."),
             (false, "Bank Mellat", "Call me at +1 (555) 010-0123 تا ساعت ۵ — ok?"),
         ]
+        // The demo people can open in the App Store build names no real company.
+        let neutral: (String) -> String = { text in
+            guard self.demoRunning else { return text }
+            return [("Bank Mellat", "My Bank"), ("shaparak.ir", "example.com"), ("digikala.com", "example.com"), ("Google ", "")]
+                .reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+        }
         for (k, r) in rich.enumerated() {
-            sms.append(Sms(id: id, thread: 5, addr: "+15550105", body: r.2, date: now - Int64((rich.count - k) * 60_000),
+            sms.append(Sms(id: id, thread: 5, addr: "+15550105", body: neutral(r.2), date: now - Int64((rich.count - k) * 60_000),
                            box: r.0 ? 1 : 2, read: true, sub: k == 6 ? 3 : 2))
             id += 1
         }
-        var contacts = [Contact(id: 50, name: "Bank Mellat", phones: [Phone(n: "+15550105")])] + people.enumerated().map { Contact(id: Int64($0.offset), name: $0.element.0, phones: [Phone(n: $0.element.1)], starred: $0.offset < 2) }
+        var contacts = [Contact(id: 50, name: neutral("Bank Mellat"), phones: [Phone(n: "+15550105")])] + people.enumerated().map { Contact(id: Int64($0.offset), name: $0.element.0, phones: [Phone(n: $0.element.1)], starred: $0.offset < 2) }
         // A contact with a Persian name, for the Keypad's suggestions spelled with the Persian letters on the keys.
         if args.contains("-TetherDemoPersianContact") { contacts.append(Contact(id: 60, name: "علی رضایی", phones: [Phone(n: "+15550106")])) }
         // Unknown numbers (not in contacts) show grouped: a test number, a short code, a USSD code.
@@ -156,7 +168,6 @@ extension AppModel {
         }
     }
 }
-#endif
 
 #if DEBUG
 /// Debug launch options for on-device tests (never in release builds):

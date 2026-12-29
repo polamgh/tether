@@ -45,3 +45,13 @@ from other sites.
 LGPL note: spake2-android is used as an unmodified library. If you distribute an APK built from this project, the
 LGPL-3.0 applies to that component: provide its source (https://github.com/MuntashirAkon/spake2-java) and allow it
 to be replaced, for example by pointing to this repository's build instructions.
+
+Grand Hotel (ios/Tether/Resources/Fonts): Copyright (c) 2012 Brian J. Bonislawsky and Jim Lyles DBA Astigmatic
+(AOETI), SIL Open Font License 1.1. Full text in ios/Tether/Resources/Licences.txt.
+
+tinyasr (https://github.com/dkaraush/tinyasr; built and unpacked by tools/get-tinyasr.sh at the commit named there,
+not kept in this repository): speech recognition for dictation in the iPhone app, with its Persian and English model.
+GPL-3.0-or-later with an additional permission for app stores. The iPhone app built from this repository contains it,
+so that app as a whole is distributed under the GPL, version 3 or later: whoever gives the app to others must offer them
+the complete source of exactly that version. This repository's own source files stay under the MIT License.
+tinyasr's voice activity model is Silero VAD (MIT, Copyright (c) 2020-present Silero Team).

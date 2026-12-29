@@ -1,6 +1,6 @@
 /* Persian (فارسی). Layout mirrors automatically (RTL). */
 "All" = "همه";
-"Allow Bluetooth for Tether in Settings" = "در تنظیمات، بلوتوث را برای تتر مجاز کنید";
+"Allow Bluetooth for AzadiLink in Settings" = "در تنظیمات، بلوتوث را برای آزادی‌لینک مجاز کنید";
 "Android phone silent" = "گوشی اندروید بی‌صدا";
 "Audio helper" = "دستیار صدا";
 "Battery" = "باتری";
@@ -101,7 +101,7 @@
 "Touch to return to call" = "برای بازگشت به تماس لمس کنید";
 "Message too long" = "پیام خیلی طولانی است";
 "Will send when the Android phone is back in reach" = "وقتی گوشی اندروید در دسترس باشد ارسال می‌شود";
-"Tether keeps the link in the background and when the screen is locked. Swiping Tether away in the app switcher stops it until you open it again: iOS does not relaunch a force-quit app for Bluetooth." = "تتر در پس‌زمینه و هنگام قفل بودن صفحه هم وصل می‌ماند. اگر تتر را در فهرست برنامه‌ها با کشیدن ببندید، تا باز کردن دوباره متوقف می‌شود: iOS برنامه‌ای را که به‌اجبار بسته شده برای بلوتوث دوباره اجرا نمی‌کند.";
+"AzadiLink keeps the link in the background and when the screen is locked. Swiping AzadiLink away in the app switcher stops it until you open it again: iOS does not relaunch a force-quit app for Bluetooth." = "آزادی‌لینک در پس‌زمینه و هنگام قفل بودن صفحه هم وصل می‌ماند. اگر آزادی‌لینک را در فهرست برنامه‌ها با کشیدن ببندید، تا باز کردن دوباره متوقف می‌شود: iOS برنامه‌ای را که به‌اجبار بسته شده برای بلوتوث دوباره اجرا نمی‌کند.";
 "Text Message · SMS" = "پیامک";
 "Not Delivered" = "تحویل نشد";
 "Sending…" = "در حال ارسال…";
@@ -113,9 +113,6 @@
 "Bluetooth tethering" = "اشتراک اینترنت با بلوتوث";
 "Turn on the hotspot and join it in Settings › Wi-Fi to use the Android phone's internet here. Bluetooth tethering is slower: after switching it on, tap the Android phone in Settings › Bluetooth." = "هات‌اسپات را روشن کنید و در تنظیمات › وای‌فای به آن وصل شوید تا از اینترنت گوشی اندرویدی استفاده کنید. اشتراک با بلوتوث کندتر است: بعد از روشن کردن، در تنظیمات › بلوتوث روی گوشی اندرویدی بزنید.";
 "The Android phone did not answer." = "گوشی اندرویدی پاسخی نداد.";
-"Renewal" = "تمدید";
-"App expires" = "انقضای برنامه";
-"in %lld days" = "%lld روز دیگر";
 "Edit" = "ویرایش";
 "Edit contact" = "ویرایش مخاطب";
 "Add phone" = "افزودن شماره";
@@ -181,7 +178,6 @@
 "Network · %@" = "شبکه · %@";
 "Turn on the hotspot and join it in Settings › Wi-Fi to use the Android phone's internet here. Bluetooth tethering is slower: after switching it on, tap the Android phone in Settings › Bluetooth. Airplane mode keeps Bluetooth on so this link stays up; if the link is not back within 90 seconds it switches itself off. The hotspot and Bluetooth tethering come back on after it." = "برای استفاده از اینترنت گوشی اندروید، هات‌اسپات را روشن کنید و در تنظیمات › Wi-Fi به آن وصل شوید. اشتراک بلوتوث کندتر است: پس از روشن کردن، در تنظیمات › بلوتوث روی گوشی اندروید بزنید. حالت هواپیما بلوتوث را روشن نگه می‌دارد تا این اتصال برقرار بماند؛ اگر اتصال تا ۹۰ ثانیه برنگردد، خودش خاموش می‌شود. هات‌اسپات و اشتراک بلوتوث پس از آن دوباره روشن می‌شوند.";
 "On the Android phone, open Tether and tap Pair iPhone, then scan the code with the Camera or here (or paste it). Calls, messages, contacts and call history stay between your devices; there is no server." = "روی گوشی اندروید، تتر را باز کنید و «جفت کردن آیفون» را بزنید، سپس کد را با دوربین یا همین‌جا اسکن کنید (یا بچسبانید). تماس‌ها، پیام‌ها، مخاطبان و تاریخچهٔ تماس فقط بین دستگاه‌های شما می‌ماند؛ سروری در کار نیست.";
-"Refresh the app before this date in the tool you installed it with (SideStore, AltStore or Sideloadly). A free Apple account's signature lasts 7 days." = "قبل از این تاریخ برنامه را در ابزاری که با آن نصبش کردید (SideStore، AltStore یا Sideloadly) رفرش کنید. امضای حساب رایگان اپل ۷ روز اعتبار دارد.";
 "Move here" = "انتقال به اینجا";
 "On %@" = "روی %@";
 "another device" = "دستگاهی دیگر";
@@ -222,11 +218,11 @@
 "Show in Keypad" = "نمایش در صفحه‌کلید";
 "Show calls in the Phone app" = "نمایش تماس‌ها در برنامه Phone";
 "Numbers in other apps" = "شماره‌ها در برنامه‌های دیگر";
-"Copy contacts puts the Android phone's contacts in a \"Tether\" group in this iPhone's Contacts, kept up to date, so the Phone app, Siri and caller ID show their names; numbers already in your own contacts are left out. Switching it off deletes exactly those copies. Calls made here also appear in the Phone app's Recents; tapping one calls back through the Android phone. To call numbers you tap in other apps, choose this app in Settings › Apps › Default Apps › Calling (needs a paid Apple developer account), or use the \"Call with\" shortcut in the Shortcuts app." = "«کپی مخاطبین» مخاطبین گوشی اندرویدی را در گروه «Tether» در Contacts این آیفون می‌گذارد و به‌روز نگه می‌دارد، تا برنامهٔ Phone، Siri و نمایش تماس‌گیرنده نامشان را نشان دهند؛ شماره‌هایی که در مخاطبین خودتان هست کپی نمی‌شوند. خاموش کردنش دقیقاً همان کپی‌ها را پاک می‌کند. تماس‌های این برنامه در «اخیر» برنامه Phone هم دیده می‌شوند و با لمس هرکدام، از طریق گوشی اندرویدی دوباره تماس گرفته می‌شود. برای تماس با شماره‌هایی که در برنامه‌های دیگر لمس می‌کنید، این برنامه را در Settings › Apps › Default Apps › Calling انتخاب کنید (به حساب پولی توسعه‌دهنده اپل نیاز دارد)، یا از میان‌بر «Call with» در برنامه Shortcuts استفاده کنید.";
+"Copy contacts puts the Android phone's contacts in an \"AzadiLink\" group in this iPhone's Contacts, kept up to date, so the Phone app, Siri and caller ID show their names; numbers already in your own contacts are left out. Switching it off deletes exactly those copies. Calls made here also appear in the Phone app's Recents; tapping one calls back through the Android phone. To call numbers you tap in other apps, use the \"Call with\" shortcut in the Shortcuts app." = "«کپی مخاطبین» مخاطبین گوشی اندرویدی را در گروه «AzadiLink» در Contacts این آیفون می‌گذارد و به‌روز نگه می‌دارد، تا برنامهٔ Phone، Siri و نمایش تماس‌گیرنده نامشان را نشان دهند؛ شماره‌هایی که در مخاطبین خودتان هست کپی نمی‌شوند. خاموش کردنش دقیقاً همان کپی‌ها را پاک می‌کند. تماس‌های این برنامه در «اخیر» برنامه Phone هم دیده می‌شوند و با لمس هرکدام، از طریق گوشی اندرویدی دوباره تماس گرفته می‌شود. برای تماس با شماره‌هایی که در برنامه‌های دیگر لمس می‌کنید، از میان‌بر «Call with» در برنامه Shortcuts استفاده کنید.";
 "Copy contacts to this iPhone" = "کپی مخاطبین به این آیفون";
-"%lld contacts from the Android phone in the Tether group" = "%lld مخاطب از گوشی اندرویدی در گروه Tether";
+"%lld contacts from the Android phone in the AzadiLink group" = "%lld مخاطب از گوشی اندرویدی در گروه AzadiLink";
 "Could not copy contacts: %@" = "کپی مخاطبین نشد: %@";
-"Contacts access was refused: allow it in Settings › Cellular › Contacts." = "دسترسی به مخاطبین داده نشد: در Settings › Cellular › Contacts اجازه دهید.";
+"Contacts access was refused: allow it in Settings › AzadiLink › Contacts." = "دسترسی به مخاطبین داده نشد: در Settings › AzadiLink › Contacts اجازه دهید.";
 
 /* iOS 16 stand-ins */
 "No Results for “%@”" = "نتیجه‌ای برای «%@» نیست";
@@ -244,7 +240,7 @@
 "This Android phone's software gives Tether no call audio (the call sounds like silence to it). Calls are still answered, placed and ended here, but you hear and speak on the Android phone. A system update, or a self-test during a call that hears the call, turns call audio back on. If calls on the phone itself have no sound either, restart the phone once." = "نرم‌افزار این گوشی اندروید صدای تماس را به تتر نمی‌دهد (صدای تماس برایش سکوت است). تماس‌ها همچنان از اینجا پاسخ داده، گرفته و قطع می‌شوند، اما صدا را روی خود گوشی اندروید می‌شنوید و همان‌جا صحبت می‌کنید. با به‌روزرسانی سیستم، یا آزمون صدایی که وسط تماس صدای تماس را بشنود، صدای تماس دوباره فعال می‌شود. اگر تماس‌های خود گوشی هم صدا ندارند، گوشی را یک بار ری‌استارت کنید.";
 "No call audio right now: the Android phone is not on Wi-Fi, so it cannot start its audio helper (Wireless debugging needs Wi-Fi). Connect it to Wi-Fi, or set up TCP debugging on it (Setup)." = "فعلاً صدای تماس نیست: گوشی اندروید به Wi-Fi وصل نیست و نمی‌تواند دستیار صدا را راه بیندازد (اشکال‌زدایی بی‌سیم به Wi-Fi نیاز دارد). آن را به Wi-Fi وصل کنید یا اشکال‌زدایی TCP را روی آن راه بیندازید (بخش راه‌اندازی).";
 "Call audio stops if the Android phone leaves Wi-Fi. To keep it, turn on USB debugging there: Tether › Call audio › Turn on USB debugging." = "اگر گوشی اندروید از Wi-Fi جدا شود صدای تماس قطع می‌شود. برای جلوگیری، اشکال‌زدایی USB را آنجا روشن کنید: تتر › صدای تماس › روشن کردن اشکال‌زدایی USB.";
-"Tether may not use this iPhone's microphone, so the other side hears nothing. Allow it in Settings › Privacy & Security › Microphone." = "تتر اجازهٔ استفاده از میکروفون این آیفون را ندارد، برای همین طرف مقابل چیزی نمی‌شنود. در تنظیمات › حریم خصوصی و امنیت › میکروفون اجازه دهید.";
+"AzadiLink may not use this iPhone's microphone, so the other side hears nothing. Allow it in Settings › Privacy & Security › Microphone." = "آزادی‌لینک اجازهٔ استفاده از میکروفون این آیفون را ندارد، برای همین طرف مقابل چیزی نمی‌شنود. در تنظیمات › حریم خصوصی و امنیت › میکروفون اجازه دهید.";
 "Off is safest: on some Android phones muting their microphone also mutes your voice for the other side. When it is on, Tether checks during each call and turns the mute off if your voice does not get through." = "خاموش امن‌تر است: در بعضی گوشی‌های اندروید بی‌صدا کردن میکروفون، صدای شما را هم برای طرف مقابل قطع می‌کند. وقتی روشن است، تتر در هر تماس بررسی می‌کند و اگر صدای شما نرسد، بی‌صدا کردن را خاموش می‌کند.";
 
 /* Call audio: the Android phone's microphone (issue #2) */
@@ -268,7 +264,7 @@
 "Show the pairing code" = "نمایش کد جفت‌سازی";
 "In Tether on Android, tap Pair iPhone. The QR code is available for five minutes." = "در تترِ گوشی اندرویدی، «جفت کردن آیفون» را بزنید. کد QR تا پنج دقیقه معتبر است.";
 "Scan with this device" = "اسکن با همین دستگاه";
-"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner." = "دو گوشی را نزدیک هم نگه دارید. کد را همین‌جا اسکن کنید، یا دوربین آیفون را روی آن بگیرید و Open in Cellular را بزنید. در صفحهٔ اسکن می‌توانید کد را دستی هم وارد کنید.";
+"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in AzadiLink. You can also enter the code manually from the scanner." = "دو گوشی را نزدیک هم نگه دارید. کد را همین‌جا اسکن کنید، یا دوربین آیفون را روی آن بگیرید و Open in AzadiLink را بزنید. در صفحهٔ اسکن می‌توانید کد را دستی هم وارد کنید.";
 "Turn on Bluetooth in Settings on this device before pairing." = "پیش از جفت‌سازی، بلوتوث را در تنظیمات این دستگاه روشن کنید.";
 "Scan Pairing Code" = "اسکن کد جفت‌سازی";
 "Calls and texts stay on your devices and travel over an encrypted Bluetooth link." = "تماس‌ها و پیامک‌ها در دستگاه‌های شما می‌مانند و از طریق بلوتوث رمزنگاری‌شده منتقل می‌شوند.";
@@ -280,9 +276,9 @@
 "Paste or type a pairing code you have as text (tether1:… or tether://pair?…). The Android phone shows it as a QR code: scanning is quicker." = "کد جفت‌سازی را که به صورت متن دارید بچسبانید یا تایپ کنید (tether1:… یا tether://pair?…). گوشی اندروید آن را به صورت کد QR نشان می‌دهد: اسکن سریع‌تر است.";
 
 /* This iPhone's microphone (issue #14) */
-"Microphone off for Tether" = "میکروفون برای تتر خاموش است";
+"Microphone off for AzadiLink" = "میکروفون برای آزادی‌لینک خاموش است";
 "The other side cannot hear you. Allow the microphone in Settings › Privacy & Security › Microphone." = "طرف مقابل صدای شما را نمی‌شنود. در تنظیمات › حریم خصوصی و امنیت › میکروفون اجازه دهید.";
-"Microphone off for Tether: the other side cannot hear you. Allow it in Settings › Privacy & Security › Microphone." = "میکروفون برای تتر خاموش است: طرف مقابل صدای شما را نمی‌شنود. در تنظیمات › حریم خصوصی و امنیت › میکروفون اجازه دهید.";
+"Microphone off for AzadiLink: the other side cannot hear you. Allow it in Settings › Privacy & Security › Microphone." = "میکروفون برای آزادی‌لینک خاموش است: طرف مقابل صدای شما را نمی‌شنود. در تنظیمات › حریم خصوصی و امنیت › میکروفون اجازه دهید.";
 "This iPhone's microphone gives no sound: the other side may not hear you." = "میکروفون این آیفون صدایی نمی‌دهد: ممکن است طرف مقابل صدای شما را نشنود.";
 "Does not reach: microphone off on this iPhone" = "نمی‌رسد: میکروفون این آیفون خاموش است";
 "Does not reach: no sound from this iPhone's microphone" = "نمی‌رسد: از میکروفون این آیفون صدایی نمی‌آید";
@@ -394,7 +390,112 @@
 "%@ battery at %d%%" = "باتری %@ به %d%% رسید";
 
 "Ringing…" = "در حال زنگ خوردن…";
-"Refresh Cellular in your installation app before the signature expires tomorrow." = "پیش از انقضای امضا در روز آینده، موبایل را با برنامه‌ای که برای نصب استفاده کردید تازه‌سازی کنید.";
 "Muted messages" = "پیام‌های بی‌صدا";
 "Blocked messages" = "پیام‌های مسدودشده";
 "Mark as unread" = "علامت‌گذاری به‌عنوان خوانده‌نشده";
+
+/* AzadiLink: Nearby, demo, about */
+"Nearby may not use the local network, so it cannot find anyone." = "«نزدیک» اجازهٔ استفاده از شبکهٔ محلی را ندارد و نمی‌تواند کسی را پیدا کند.";
+"Nobody yet. Add someone by scanning the code on their device, or let them scan yours." = "هنوز کسی نیست. کد روی دستگاه دیگری را اسکن کنید، یا بگذارید کد شما را اسکن کند.";
+"People" = "افراد";
+"People show as nearby while both of you have the app open, on the same Wi-Fi or within about 30 metres with Wi-Fi on. Texts written while someone is away are sent when you meet again." = "وقتی برنامه در هر دو دستگاه باز باشد، افراد «نزدیک» دیده می‌شوند: روی یک Wi-Fi، یا با Wi-Fi روشن در فاصلهٔ حدود ۳۰ متر. پیام‌هایی که در نبود کسی می‌نویسید، وقتی دوباره نزدیک شوید فرستاده می‌شوند.";
+"Scan someone's code" = "اسکن کد دیگری";
+"Show my code" = "نمایش کد من";
+"Add a person" = "افزودن شخص";
+"My name" = "نام من";
+"Nearby" = "نزدیک";
+"End-to-end encrypted between your devices. No server, account or internet." = "رمزنگاری سرتاسری بین دستگاه‌های شما. بدون سرور، حساب یا اینترنت.";
+"Talk without internet" = "گفت‌وگو بدون اینترنت";
+"Text and call people close to you, iPhone to iPhone or iPad: on a plane, in the mountains, at a crowded concert or when the network is down." = "به افراد نزدیکتان پیام بدهید و زنگ بزنید، از آیفون به آیفون یا آیپد: در هواپیما، در کوه، در یک کنسرت شلوغ یا وقتی شبکه قطع است.";
+"Turn on Nearby" = "روشن کردن «نزدیک»";
+"Only people you added with a code can reach you." = "فقط کسانی که با کد اضافه شده‌اند می‌توانند با شما تماس بگیرند.";
+"Away" = "دور";
+"Nearby, without internet" = "نزدیک، بدون اینترنت";
+"%lld around" = "%lld نفر نزدیک";
+"Your name" = "نام شما";
+"The people you add see this name. iOS then asks to use the local network: that is how the devices find each other." = "کسانی که اضافه می‌کنید این نام را می‌بینند. بعد iOS برای شبکهٔ محلی اجازه می‌خواهد؛ دستگاه‌ها از این راه همدیگر را پیدا می‌کنند.";
+"My Nearby code" = "کد «نزدیک» من";
+"This code has expired." = "اعتبار این کد تمام شده است.";
+"On the other device, open Nearby and tap Scan someone's code." = "در دستگاه دیگر «نزدیک» را باز کنید و «اسکن کد دیگری» را بزنید.";
+"New code" = "کد تازه";
+"Valid for five minutes and for one person. Show it only to someone you want to add." = "پنج دقیقه و برای یک نفر معتبر است. فقط به کسی نشانش دهید که می‌خواهید اضافه شود.";
+"My code" = "کد من";
+"%@ was added" = "%@ اضافه شد";
+"No camera here. Paste the code instead." = "اینجا دوربین نیست. به‌جایش کد را بچسبانید.";
+"Allow the camera in Settings, or paste the code instead." = "در تنظیمات اجازهٔ دوربین را بدهید، یا کد را بچسبانید.";
+"Looking for the other device…" = "در جست‌وجوی دستگاه دیگر…";
+"That is not a Nearby code." = "این کد «نزدیک» نیست.";
+"On the other device, open Nearby and tap Show my code." = "در دستگاه دیگر «نزدیک» را باز کنید و «نمایش کد من» را بزنید.";
+"Scan a code" = "اسکن کد";
+"Say hello. It works without internet." = "سلام کنید. بدون اینترنت کار می‌کند.";
+"Rename" = "تغییر نام";
+"Delivered" = "رسید";
+"Waiting until you are near each other" = "در انتظار نزدیک شدن شما به هم";
+"Away. Your messages are sent when you are near each other again." = "دور است. پیام‌هایتان وقتی دوباره نزدیک شوید فرستاده می‌شوند.";
+"Return to the call with %@" = "بازگشت به تماس با %@";
+"Without internet" = "بدون اینترنت";
+"Calling…" = "در حال تماس…";
+"Incoming Nearby call" = "تماس ورودی از نزدیک";
+"Remove %@ and delete the conversation?" = "%@ و گفت‌وگویش حذف شود؟";
+"This is your own code. Scan it with the other device." = "این کد خودتان است. آن را با دستگاه دیگر اسکن کنید.";
+"The other device was not found. Keep its code on screen and both devices close, with Wi-Fi on." = "دستگاه دیگر پیدا نشد. کدش را روی صفحه نگه دارید و هر دو دستگاه را با Wi-Fi روشن نزدیک هم بگذارید.";
+"New friend" = "دوست تازه";
+"The code is no longer valid. Show a new one on the other device and scan it again." = "این کد دیگر معتبر نیست. در دستگاه دیگر کد تازه‌ای نشان دهید و دوباره اسکن کنید.";
+"Connection lost" = "اتصال قطع شد";
+"Declined" = "رد شد";
+"The microphone or speaker could not start" = "میکروفون یا بلندگو روشن نشد";
+"The microphone is off for this app: the other side cannot hear you. Allow it in Settings." = "میکروفون برای این برنامه خاموش است و طرف مقابل صدایتان را نمی‌شنود. در تنظیمات اجازه دهید.";
+"Demo friend" = "دوست نمایشی";
+"Hi! No internet up here, but this works 😄" = "سلام! این بالا اینترنت نیست، ولی این کار می‌کند 😄";
+"Great! I am two tents away." = "عالی! من دو چادر آن‌طرف‌ترم.";
+"Write something, I will answer." = "چیزی بنویس، جواب می‌دهم.";
+"Got it: “%@”" = "گرفتم: «%@»";
+"Licences" = "مجوزها";
+"Privacy" = "حریم خصوصی";
+"AzadiLink is based on Tether, an open-source project by Tether's authors (MIT License). It is not made or endorsed by them." = "آزادی‌لینک بر پایهٔ Tether ساخته شده، پروژه‌ای متن‌باز از سازندگان Tether (مجوز MIT). آن‌ها این برنامه را نساخته‌اند و تأیید نکرده‌اند.";
+"There is no server and no account. Messages, calls and contacts go only between your devices, end-to-end encrypted, and are stored only on them." = "سرور و حساب کاربری وجود ندارد. پیام‌ها، تماس‌ها و مخاطبین فقط بین دستگاه‌ها و با رمزنگاری سرتاسری جابه‌جا می‌شوند و فقط روی همان‌ها می‌مانند.";
+"The app collects nothing: no analytics, no ads, no tracking." = "برنامه هیچ داده‌ای جمع نمی‌کند: نه آمار، نه تبلیغ، نه ردیابی.";
+"Add %@ to Nearby?" = "%@ به «نزدیک» اضافه شود؟";
+"You can then text and call each other when you are close, without internet." = "بعد از آن، وقتی نزدیک هم باشید می‌توانید بدون اینترنت پیام بدهید و زنگ بزنید.";
+"Demo: made-up people, nothing is sent" = "نمایشی: افراد ساختگی‌اند و چیزی فرستاده نمی‌شود";
+"Leave demo" = "خروج";
+"Try the demo" = "امتحان نسخهٔ نمایشی";
+"See every screen with made-up people and messages, without an Android phone. Nothing is sent or saved." = "همهٔ صفحه‌ها را با افراد و پیام‌های ساختگی و بدون گوشی اندرویدی ببینید. چیزی فرستاده یا ذخیره نمی‌شود.";
+"That code is incomplete. Show a new one on the other device and scan it again." = "این کد ناقص است. در دستگاه دیگر کد تازه‌ای نشان دهید و دوباره اسکن کنید.";
+
+/* AzadiLink: appearance, opening */
+"Appearance" = "ظاهر";
+"As the device" = "مانند دستگاه";
+"Light" = "روشن";
+"Dark" = "تیره";
+"Talk nearby, without internet" = "گفت‌وگو با نزدیکان، بدون اینترنت";
+"About" = "درباره";
+"Free conversation between people who are near each other, even when there is no internet." = "گفت‌وگوی آزاد میان کسانی که نزدیک هم‌اند، حتی وقتی اینترنت نیست.";
+"Company" = "شرکت";
+"Encryption" = "رمزنگاری";
+"End-to-end" = "سرتاسری";
+"Servers" = "سرور";
+"None" = "ندارد";
+"Rate the app" = "امتیاز بده";
+"Follow on X" = "دنبال کردن در X";
+"Contact us" = "تماس با ما";
+"Nearby is on" = "«نزدیک» روشن است";
+"Nearby is off" = "«نزدیک» خاموش است";
+"Add someone to start" = "برای شروع یک نفر را اضافه کن";
+"Scan" = "اسکن";
+"Show" = "نمایش";
+
+/* Dictation */
+"Dictate" = "دیکته";
+"Stop dictation" = "پایان دیکته";
+"Dictation language" = "زبان دیکته";
+"Automatic" = "خودکار";
+"Hold to choose the language" = "برای انتخاب زبان نگه دارید";
+"OK" = "باشه";
+"Allow the microphone in Settings to dictate messages." = "برای دیکته کردن پیام، اجازهٔ میکروفون را در تنظیمات بدهید.";
+"Dictation is not possible during a call." = "هنگام تماس نمی‌شود دیکته کرد.";
+"No speech was heard." = "صدایی شنیده نشد.";
+"Dictation could not start." = "دیکته شروع نشد.";
+"Source code" = "کد منبع";
+"Dictation uses tinyasr and works only on this device. AzadiLink is free software: its source code is open under the GNU GPL, version 3." = "دیکته با tinyasr و فقط روی همین دستگاه انجام می‌شود. آزادی‌لینک نرم‌افزار آزاد است و کد منبع آن با مجوز GNU GPL نسخهٔ ۳ باز است.";
+"Dictated messages are turned into text on this device. The recording is not kept or sent." = "پیام‌های دیکته‌شده روی همین دستگاه به متن تبدیل می‌شوند. صدا نه نگه داشته می‌شود و نه فرستاده می‌شود.";

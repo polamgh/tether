@@ -22,18 +22,6 @@ final class DisplayTests: XCTestCase {
     }
     #endif
 
-    func testProfileRenewal() throws {
-        let now = Date(timeIntervalSince1970: 100000)
-        for days in [3, 7] {
-            let expiry = now.addingTimeInterval(Double(days * 86400))
-            let plist = try PropertyListSerialization.data(fromPropertyList: ["ExpirationDate": expiry], format: .xml, options: 0)
-            XCTAssertEqual(Signing.expiration(in: Data([1]) + plist + Data([2])), expiry)
-            XCTAssertEqual(Signing.reminderDelay(expiry: expiry, now: now), Double((days - 1) * 86400))
-        }
-        XCTAssertNil(Signing.expiration(in: Data()))
-        XCTAssertNil(Signing.reminderDelay(expiry: now, now: now))
-    }
-
     func testBatteryStepsAndRecharge() {
         XCTAssertEqual(BatteryAlert.choices, [0, 10, 15, 20, 25, 30, 40, 50])
         for (level, expected) in [(21, nil), (20, 20), (16, 20), (15, 15), (12, 15), (0, 0), (-1, nil)] {

@@ -5,14 +5,22 @@ import TetherCore
 struct RootView: View {
     @Environment(\.appModel) private var model
     @Environment(\.router) private var router
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
+
+    /// The name and its lion top the main screen: Nearby's list, or Recents with an Android phone.
+    private func showsBrand(_ tab: Router.Tab) -> Bool {
+        tab == .recents || (tab == .nearby && NearbyService.shared.openChat == nil)
+    }
 
     private enum PendingAlert: Identifiable {
         case dial(Router.DialRequest)
         case pair(Router.PairRequest)
+        case nearby(Router.NearbyRequest)
         var id: UUID {
             switch self {
             case .dial(let r): r.id
             case .pair(let r): r.id
+            case .nearby(let r): r.id
             }
         }
     }
@@ -28,11 +36,27 @@ struct RootView: View {
         let pairReq = router.pairRequest
         let dialReq = router.dialRequest
         let pendingAlert: PendingAlert? = pairReq.map(PendingAlert.pair) ?? dialReq.map(PendingAlert.dial)
+            ?? router.nearbyRequest.map(PendingAlert.nearby)
+        let nearby = NearbyService.shared
+        // Without an Android phone only what works without one is shown. (The debug demo shows everything.)
+        let phoneTabs = model.isPaired || AppModel.demoMode
+        // Read here, not inside the binding: SwiftUI calls that outside of the tracked body.
+        let tab: Router.Tab = phoneTabs ? (router.tab == .nearby ? .messages : router.tab) : (router.tab == .link ? .link : .nearby)
+        let selection = Binding<Router.Tab>(get: { tab }, set: { router.tab = $0 })
         VStack(spacing: 0) {
             ReturnToCallBanner()
+            if showsBrand(tab) { BrandHeader() }
             RemoteCallBanner()
-            if model.isPaired || router.tab != .link { StatusStrip() }
-            TabView(selection: $router.tab) {
+            NearbyCallBanner()
+            if model.demoRunning { DemoBanner() }
+            if phoneTabs && (model.isPaired || router.tab != .link) { StatusStrip() }
+            TabView(selection: selection) {
+                if !phoneTabs {
+                    NavigationStack { NearbyView(isMain: true) }
+                        .tabItem { Label("Nearby", systemImage: "person.2.wave.2") }
+                        .badge(nearby.unreadTotal)
+                        .tag(Router.Tab.nearby)
+                } else {
                 RecentsView()
                     .tabItem { Label("Recents", systemImage: "clock") }
                     .badge(model.missedCount)
@@ -45,13 +69,15 @@ struct RootView: View {
                     .tag(Router.Tab.keypad)
                 MessagesView()
                     .tabItem { Label("Messages", systemImage: "message") }
-                    .badge(model.unreadTotal)
+                    .badge(model.unreadTotal + nearby.unreadTotal)
                     .tag(Router.Tab.messages)
+                }
                 LinkView()
                     .tabItem { Label("Link", systemImage: "antenna.radiowaves.left.and.right") }
                     .tag(Router.Tab.link)
             }
         }
+        .background { AppSurface() }
         .overlay(alignment: .bottom) {
             if let err = model.lastError {
                 Text(err)
@@ -75,7 +101,7 @@ struct RootView: View {
         }
         .alert(item: Binding(
             get: { pendingAlert },
-            set: { if $0 == nil { router.pairRequest = nil; router.dialRequest = nil } }
+            set: { if $0 == nil { router.pairRequest = nil; router.dialRequest = nil; router.nearbyRequest = nil } }
         )) { item in
             switch item {
             case .dial(let req):
@@ -99,11 +125,17 @@ struct RootView: View {
                         : "Calls, texts, contacts and call history of that phone will come to this iPhone over Bluetooth."),
                     primaryButton: .default(Text("Pair")) { model.pair(req.code) },
                     secondaryButton: .cancel())
+            case .nearby(let req):
+                return Alert(
+                    title: Text("Add \(req.code.deviceName) to Nearby?"),
+                    message: Text("You can then text and call each other when you are close, without internet."),
+                    primaryButton: .default(Text("Add")) { nearby.add(req.code) },
+                    secondaryButton: .cancel())
             }
         }
         // First launch: nothing to show until paired, so start on the Link tab with the setup steps.
         .onAppear {
-            if !model.isPaired && router.pairRequest == nil && router.dialRequest == nil { router.tab = .link }
+            if !model.isPaired && router.pairRequest == nil && router.dialRequest == nil { router.tab = AppModel.demoMode ? .link : .nearby }
             #if DEBUG
             // -TetherOpenURL <url>: open a link as if from outside (screenshots of the pairing question).
             let args = ProcessInfo.processInfo.arguments
@@ -117,15 +149,35 @@ struct RootView: View {
             // Presented content does not always inherit environment objects: pass them explicitly.
             InCallView().environment(\.appModel, AppModel.shared).environment(\.router, Router.shared)
         }
+        // On its own view: SwiftUI presents only one full-screen cover per view.
+        .background(NearbyCallPresenter())
         .sheet(isPresented: Binding(get: { showUssd }, set: { if !$0 { model.closeUssd() } })) {
             UssdSheet().environment(\.appModel, AppModel.shared)
         }
         .modifier(CallSimQuestion())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Appearance(rawValue: appearance)?.scheme ?? nil)
         .tint(Color("AccentColor"))
         .task {
-            if !model.isPaired { router.tab = .link }
+            if !model.isPaired && AppModel.demoMode { router.tab = .link }
         }
+    }
+}
+
+/// Shown while the owner tries the demo: what is on screen is made up, and the way out.
+struct DemoBanner: View {
+    @Environment(\.appModel) private var model
+
+    var body: some View {
+        HStack {
+            Label("Demo: made-up people, nothing is sent", systemImage: "theatermasks").lineLimit(1).minimumScaleFactor(0.8)
+            Spacer()
+            Button("Leave demo") { model.stopDemo() }
+                .fontWeight(.semibold)
+                .accessibilityIdentifier("demo.leave")
+        }
+        .font(.footnote)
+        .padding(.horizontal, 14).padding(.vertical, 8)
+        .background(Color("AccentColor").opacity(0.18))
     }
 }
 
@@ -181,8 +233,11 @@ struct StatusStrip: View {
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .background(stripBackground)
+        .padding(.vertical, 7)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .background { Capsule().fill(stripTint) }
+        .overlay { Capsule().strokeBorder(Color("CardEdge"), lineWidth: 1) }
+        .padding(.horizontal, 12).padding(.vertical, 4)
     }
 
     private var dotColor: Color {
@@ -194,11 +249,11 @@ struct StatusStrip: View {
         }
     }
 
-    private var stripBackground: Color {
+    private var stripTint: Color {
         if model.isPaired, !model.linkState.isConnected, model.linkState != .searching {
             return Color.red.opacity(0.12)
         }
-        return Color(.secondarySystemBackground)
+        return Color("Card")
     }
 
     private var stateText: LocalizedStringKey {
@@ -268,18 +323,18 @@ struct Avatar: View {
                 Image(uiImage: img).resizable().scaledToFill()
             } else {
                 ZStack {
-                    LinearGradient(colors: [Color(red: 0.65, green: 0.67, blue: 0.72), Color(red: 0.52, green: 0.54, blue: 0.58)],   // theme: ok, Apple's contact-avatar grey
-                                   startPoint: .top, endPoint: .bottom)
+                    Color(.tertiarySystemBackground)
+                    Color("AccentColor").opacity(0.16)
                     if let text = AvatarImage.initials(name) {
-                        Text(text).font(.system(size: size * 0.42, weight: .medium)).foregroundStyle(.white)
+                        Text(text).font(.system(size: size * 0.4, weight: .semibold, design: .rounded)).foregroundStyle(Color("AccentColor"))
                     } else {
-                        Image(systemName: "person.fill").font(.system(size: size * 0.5)).foregroundStyle(.white)
+                        Image(systemName: "person.fill").font(.system(size: size * 0.45)).foregroundStyle(Color("AccentColor"))
                     }
                 }
             }
         }
         .frame(width: size, height: size)
-        .clipShape(Circle())
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
     }
 }
 

@@ -57,8 +57,7 @@ struct InCallView: View {
                 }
                 LinearGradient(colors: [.black.opacity(0.25), .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
             } else {
-                LinearGradient(colors: [Color(red: 0.05, green: 0.22, blue: 0.21), .black], startPoint: .top, endPoint: .bottom)   // theme: ok, the accent darkened to black behind the call
-                    .opacity(0.9)
+                CallSurface()
             }
         }
         .ignoresSafeArea()
@@ -85,7 +84,7 @@ struct InCallView: View {
             }
             if !keypad, let img = photo(call) {
                 Image(uiImage: img).resizable().scaledToFill()
-                    .frame(width: 112, height: 112).clipShape(Circle())
+                    .frame(width: 112, height: 112).clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                     .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
                     .padding(.top, 4).padding(.bottom, 6)
             }
@@ -258,7 +257,7 @@ struct AudioRouteMenu: View {
                     .font(.system(size: 28, weight: .regular))
                     .frame(width: 78, height: 78)
                     .foregroundStyle(onAccessory || call.speaker ? Color.black : Color.white)
-                    .background(onAccessory || call.speaker ? Color.white : Color.white.opacity(0.16), in: Circle())
+                    .background(onAccessory || call.speaker ? Color.white : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Text("Audio").font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
             }
         }
@@ -282,7 +281,7 @@ struct RoundControl: View {
                     .font(.system(size: 28, weight: .regular))
                     .frame(width: 78, height: 78)
                     .foregroundStyle(on ? Color.black : Color.white)
-                    .background(on ? Color.white : Color.white.opacity(0.16), in: Circle())
+                    .background(on ? Color("AccentColor") : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Text(label).font(.system(size: 13, weight: .medium))
             }
         }
@@ -303,7 +302,7 @@ struct CallButton: View {
                 .font(.system(size: 32, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 78, height: 78)
-                .background(color, in: Circle())
+                .background(color, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(icon.contains("down") ? "End" : icon.contains("xmark") ? "Decline" : "Answer"))
@@ -335,7 +334,7 @@ struct KeypadPad: View {
                                 if !k.1.isEmpty { Text(k.1).font(.system(size: 10, weight: .semibold)).opacity(0.7) }
                             }
                             .frame(width: 78, height: 78)
-                            .background(Color.white.opacity(0.16), in: Circle())
+                            .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("dtmf.\(k.0)")

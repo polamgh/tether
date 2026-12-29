@@ -96,6 +96,7 @@ struct MessagesView: View {
         NavigationStack(path: $path) {
             // A tap on a row opens it, two fingers swiped down the rows select them (listSelection).
             List(selection: listSelection) {
+                Group {
                 // Search hits are messages, whose ids must not mix with the selected conversations' ids.
                 if !search.isEmpty && !selecting {
                     let hits = searchHits
@@ -110,6 +111,10 @@ struct MessagesView: View {
                         .accessibilityIdentifier("searchHit.\(m.id)")
                     }
                 } else {
+                    if !selecting {
+                        NavigationLink { NearbyView() } label: { NearbyRow() }
+                            .accessibilityIdentifier("messages.nearby")
+                    }
                     // Many unread texts (an SMS app's backlog): Read All in plain sight, not only in the Edit menu.
                     if !selecting && model.unreadTotal > 0 {
                         HStack {
@@ -139,9 +144,12 @@ struct MessagesView: View {
                             .contextMenu { conversationMenu(c) }
                     }
                 }
+                }
+                .listRowBackground(Color.clear)
             }
             .listStyle(.plain)
             .accessibilityIdentifier("messages.list")
+            .onSurface()
             .environment(\.editMode, $editMode)
             .overlay {
                 if model.conversations.isEmpty && search.isEmpty {
@@ -460,6 +468,7 @@ struct ThreadView: View {
                 .padding(.horizontal, 12).padding(.vertical, 8)
             }
             .accessibilityIdentifier("thread.transcript")
+            .onSurface()
             .bottomAnchoredCompat(proxy, last: reacted.messages.isEmpty ? nil : ThreadView.endID)
             .scrollDismissesKeyboard(.interactively)
             // A new text, a sent text taking its place from the Android phone (same count, new id) or its status changing:
@@ -635,29 +644,21 @@ func transcriptTime(_ ms: Int64) -> String {
     return d.formatted(.dateTime.day().month(.abbreviated).year()) + " " + time
 }
 
-/// Message bubble outline: a rounded rectangle, with the small tail Messages draws on the last bubble of a run.
+/// Message bubble outline: a rounded block whose lower corner on the sender's side is tight on the last message of a run.
 struct BubbleShape: Shape {
     var mine: Bool
     var tail: Bool
 
     func path(in rect: CGRect) -> Path {
-        let r: CGFloat = min(18, rect.height / 2)
-        var p = Path(roundedRect: rect, cornerRadius: r, style: .continuous)
-        if tail {
-            // Drawn for the trailing (outgoing) side, then mirrored for incoming bubbles.
-            var t = Path()
-            let x = rect.maxX, y = rect.maxY
-            t.move(to: CGPoint(x: x - r, y: y))
-            t.addLine(to: CGPoint(x: x - 4, y: y))
-            t.addQuadCurve(to: CGPoint(x: x + 6, y: y), control: CGPoint(x: x + 1, y: y + 0.5))
-            t.addQuadCurve(to: CGPoint(x: x, y: y - 9), control: CGPoint(x: x + 0.5, y: y - 2))
-            t.addLine(to: CGPoint(x: x, y: y - r))
-            t.closeSubpath()
-            if !mine {
-                t = t.applying(CGAffineTransform(translationX: rect.minX + rect.maxX, y: 0).scaledBy(x: -1, y: 1))
-            }
-            if #available(iOS 17, *) { p = p.union(t) } else { p = Path(p.cgPath.union(t.cgPath)) }   // not addPath: opposite winding would punch a notch where the two overlap
-        }
+        let r: CGFloat = min(16, rect.height / 2), tight: CGFloat = min(4, r)
+        let left = tail && !mine ? tight : r, right = tail && mine ? tight : r
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + r, y: rect.minY))
+        p.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.maxY), radius: r)
+        p.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.maxY), radius: right)
+        p.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.minY), radius: left)
+        p.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.minY), radius: r)
+        p.closeSubpath()
         return p
     }
 }
@@ -718,10 +719,10 @@ struct Bubble: View {
                     // The text's own direction (Persian / English) decides its alignment, whatever the app language.
                     .environment(\.layoutDirection, rich.parsed.rightToLeft ? .rightToLeft : .leftToRight)
                     .multilineTextAlignment(.leading)
-                    .tint(mine ? .white : Color("AccentColor"))
+                    .tint(mine ? Color("OnSent") : Color("AccentColor"))
                     .padding(.horizontal, 13).padding(.vertical, 8)
-                    .foregroundStyle(mine ? .white : .primary)
-                    .background(mine ? Color.green : Color(.systemGray5), in: BubbleShape(mine: onRight, tail: tail))
+                    .foregroundStyle(mine ? Color("OnSent") : .primary)
+                    .background(mine ? Color("SentBubble") : Color("Bubble"), in: BubbleShape(mine: onRight, tail: tail))
                     .contentShape(.contextMenuPreview, BubbleShape(mine: onRight, tail: false))
                     .environment(\.openURL, OpenURLAction { url in handle(url) })
                     // Double tap, as in Messages; simultaneous so links in the bubble keep working.
@@ -933,7 +934,7 @@ private struct ReactionBar: View {
             }
         }
         .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(Color(.secondarySystemBackground), in: Capsule())
+        .background(Color("Bubble"), in: Capsule())
     }
 }
 
@@ -967,12 +968,14 @@ struct ComposeView: View {
     @State private var simPicked = false
     private enum Field { case to, message }
     @FocusState private var field: Field?
+    private var dictating: Bool { Dictation.shared.owner == "compose" }
 
     var body: some View { WithPerceptionTracking { bodyContent } }
 
     @ViewBuilder private var bodyContent: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     // Name or number (suggestions search both); Return moves on to the message.
                     TextField("To", text: $to).keyboardType(.namePhonePad).textContentType(.telephoneNumber)
@@ -989,11 +992,18 @@ struct ComposeView: View {
                     }
                 }
                 Section {
-                    TextField("Message", text: $text, axis: .vertical).lineLimit(3...8).focused($field, equals: .message)
-                        .accessibilityIdentifier("compose.body")
+                    HStack(alignment: .bottom, spacing: 8) {
+                        TextField("Message", text: $text, axis: .vertical).lineLimit(3...8).focused($field, equals: .message)
+                            .accessibilityIdentifier("compose.body")
+                            .disabled(dictating)
+                        DictationButton(id: "compose", text: $text)
+                    }
                     SimPicker(sub: Binding(get: { sub }, set: { sub = $0; simPicked = true }))
                 }
+                }
+                .listRowBackground(Color("Card"))
             }
+            .onSurface()
             .scrollDismissesKeyboard(.interactively)
             .keyboardDoneButton()
             // The number of an existing conversation starts on that conversation's SIM, any other on Link › SIM for texts.
@@ -1009,7 +1019,7 @@ struct ComposeView: View {
                         if simPicked { model.setPreferredSim(sub, for: to) }
                         done(model.thread(for: to))
                     }
-                    .disabled(to.isEmpty || text.isEmpty)
+                    .disabled(to.isEmpty || text.isEmpty || dictating)
                 }
             }
             .onAppear {
@@ -1050,8 +1060,10 @@ struct ThreadComposer: View {
     @State private var text = ""
 
     private var canSend: Bool {
-        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.linkState.isConnected && !address.isEmpty
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.linkState.isConnected && !address.isEmpty && !dictating
     }
+    /// The words may still change until the dictation ends.
+    private var dictating: Bool { Dictation.shared.owner == "thread" }
 
     var body: some View { WithPerceptionTracking { bodyContent } }
 
@@ -1064,14 +1076,16 @@ struct ThreadComposer: View {
                     .lineLimit(1...6)
                     .focused(focused)
                     .accessibilityIdentifier("thread.composer")
+                    .disabled(dictating)
                     .padding(.leading, 12).padding(.vertical, 7)
+                DictationButton(id: "thread", text: $text, size: 28).padding(.bottom, 4)
                 Button {
                     model.sendSms(to: address, body: text, sub: sub)
                     text = ""
                 } label: {
                     Image(systemName: "arrow.up.circle.fill").font(.system(size: 28))
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, canSend ? Color.green : Color(.systemGray3))
+                        .foregroundStyle(canSend ? Color("OnAccent") : .white, canSend ? Color("AccentColor") : Color(.systemGray3))
                 }
                 .disabled(!canSend)
                 .padding(.trailing, 3).padding(.bottom, 3)

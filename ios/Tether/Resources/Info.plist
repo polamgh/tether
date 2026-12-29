@@ -18,6 +18,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>tether</string>
+				<string>azadilink</string>
 			</array>
 		</dict>
 	</array>
@@ -42,13 +43,19 @@
 	<key>TetherCommunicationNotifications</key>
 	<string>$(TETHER_COMM_NOTIFICATIONS)</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Tether connects to your Android phone over Bluetooth to bring its calls and messages to this iPhone.</string>
+	<string>AzadiLink connects to your Android phone over Bluetooth to bring its calls and messages to this iPhone.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Contacts you choose on this iPhone are copied to your Android phone, and, if you turn on "Copy contacts to this iPhone", the Android phone's contacts are copied into a Tether group here.</string>
+	<string>Contacts you choose on this iPhone are copied to your Android phone, and, if you turn on "Copy contacts to this iPhone", the Android phone's contacts are copied into an AzadiLink group here.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera scans the pairing code shown on your Android phone.</string>
+	<string>The camera scans the code shown on another person's device or on your Android phone.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Your voice is sent to the Android phone during calls.</string>
+	<string>Your voice is sent to the other person's device, or to your Android phone, during calls. When you dictate a message, it is turned into text on this device.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Nearby finds the devices of people you added and connects to them directly, without internet.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_azadilink._tcp</string>
+	</array>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>INSendMessageIntent</string>
@@ -66,8 +73,15 @@
 		<string>audio</string>
 		<string>voip</string>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>GrandHotel-Regular.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
-	<dict/>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>bluetooth-le</string>
